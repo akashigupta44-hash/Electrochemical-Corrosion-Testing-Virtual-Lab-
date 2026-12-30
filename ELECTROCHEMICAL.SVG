@@ -1,0 +1,274 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="850" height="760" viewBox="0 0 850 760">
+
+<defs>
+  <!-- Glass -->
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#9dc7e5" stop-opacity=".3"/>
+    <stop offset=".22" stop-color="#fff" stop-opacity=".7"/>
+    <stop offset=".55" stop-color="#b8e2fa" stop-opacity=".15"/>
+    <stop offset=".85" stop-color="#fff" stop-opacity=".5"/>
+    <stop offset="1" stop-color="#6496bd" stop-opacity=".4"/>
+  </linearGradient>
+
+  <!-- Electrolyte -->
+  <linearGradient id="electrolyte" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8de8ff" stop-opacity=".8"/>
+    <stop offset=".5" stop-color="#38b7e7" stop-opacity=".75"/>
+    <stop offset="1" stop-color="#0879b9" stop-opacity=".9"/>
+  </linearGradient>
+
+  <!-- Electrode metal -->
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#536879"/>
+    <stop offset=".25" stop-color="#f8fbff"/>
+    <stop offset=".5" stop-color="#9aabb9"/>
+    <stop offset=".75" stop-color="#fff"/>
+    <stop offset="1" stop-color="#536879"/>
+  </linearGradient>
+
+  <!-- Lid -->
+  <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8494a5"/>
+    <stop offset=".45" stop-color="#384a5d"/>
+    <stop offset="1" stop-color="#1c2d40"/>
+  </linearGradient>
+
+  <!-- Ports -->
+  <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ff7378"/>
+    <stop offset="1" stop-color="#a71928"/>
+  </linearGradient>
+
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#75baff"/>
+    <stop offset="1" stop-color="#0756a3"/>
+  </linearGradient>
+
+  <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#69e6a4"/>
+    <stop offset="1" stop-color="#087444"/>
+  </linearGradient>
+
+  <filter id="shadow">
+    <feGaussianBlur stdDeviation="10"/>
+  </filter>
+</defs>
+
+<!-- Background -->
+<rect width="850" height="760" fill="none"/>
+
+<!-- Ground shadow -->
+<ellipse cx="425" cy="690" rx="240" ry="25"
+         fill="#627d96" opacity=".25" filter="url(#shadow)"/>
+
+<!-- Heading -->
+<text x="425" y="48" text-anchor="middle"
+      font-family="Arial" font-size="27"
+      font-weight="bold" fill="#203b56">
+  ELECTROCHEMICAL CORROSION CELL
+</text>
+
+<text x="425" y="76" text-anchor="middle"
+      font-family="Arial" font-size="15" fill="#637b91">
+  Three Electrode Experimental Setup
+</text>
+
+<!-- MAIN GLASS CONTAINER -->
+<g id="glass-cell">
+
+  <!-- Outer glass body -->
+  <path d="M185 290 L245 630
+           Q252 675 310 680
+           L540 680
+           Q598 675 605 630
+           L665 290 Z"
+        fill="url(#glass)"
+        stroke="#6688a5" stroke-width="5"/>
+
+  <!-- Glass bottom -->
+  <path d="M245 630 Q252 675 310 680
+           L540 680 Q598 675 605 630"
+        fill="none" stroke="#fff" stroke-width="7"
+        opacity=".8"/>
+
+  <!-- Electrolyte -->
+  <path id="cell-electrolyte" d="M205 390 L250 628
+           Q260 658 310 665
+           L540 665
+           Q590 658 600 628
+           L645 390 Z"
+        fill="url(#electrolyte)" opacity=".75"/>
+
+  <!-- Liquid surface -->
+  <ellipse id="cell-electrolyte-surface" cx="425" cy="390" rx="220" ry="22"
+           fill="#83e6fa" opacity=".9"
+           stroke="#d9faff" stroke-width="3"/>
+
+  <ellipse id="cell-electrolyte-sheen" cx="425" cy="394" rx="210" ry="14"
+           fill="#239fd3" opacity=".35"/>
+
+  <!-- Glass reflection -->
+  <path d="M207 310 L260 620 Q268 650 290 655"
+        stroke="white" stroke-width="10"
+        opacity=".65" fill="none"/>
+
+  <path d="M640 315 L590 620"
+        stroke="#fff" stroke-width="6"
+        opacity=".5" fill="none"/>
+
+  <!-- Small liquid bubbles -->
+  <g id="cell-bubbles" fill="#eaffff" opacity=".7">
+    <circle cx="300" cy="450" r="4"/>
+    <circle cx="330" cy="525" r="3"/>
+    <circle cx="550" cy="470" r="4"/>
+    <circle cx="510" cy="575" r="3"/>
+    <circle cx="390" cy="600" r="4"/>
+  </g>
+
+</g>
+
+<!-- TOP COVER -->
+<g id="cell-lid">
+
+  <ellipse cx="425" cy="290" rx="245" ry="42"
+           fill="url(#lid)" stroke="#1c3044" stroke-width="4"/>
+
+  <path d="M180 290 L190 325
+           Q425 370 660 325
+           L670 290
+           Q425 330 180 290"
+        fill="#35485c" stroke="#172b3f" stroke-width="3"/>
+
+  <!-- Three entry ports -->
+  <g stroke="#192c3f" stroke-width="3">
+    <ellipse cx="320" cy="288" rx="28" ry="12" fill="#1c2e40"/>
+    <ellipse cx="425" cy="288" rx="28" ry="12" fill="#1c2e40"/>
+    <ellipse cx="530" cy="288" rx="28" ry="12" fill="#1c2e40"/>
+  </g>
+
+</g>
+
+<!-- WORKING ELECTRODE -->
+<g id="working-electrode">
+
+  <!-- Red connection terminal -->
+  <rect x="302" y="125" width="36" height="65"
+        rx="7" fill="url(#red)" stroke="#7b1824" stroke-width="3"/>
+
+  <!-- Metal rod -->
+  <rect x="310" y="180" width="20" height="220"
+        fill="url(#metal)" stroke="#657c8d" stroke-width="2"/>
+
+  <!-- Metal specimen -->
+  <rect x="295" y="395" width="50" height="145"
+        rx="4" fill="url(#metal)" stroke="#536879" stroke-width="3"/>
+
+  <path d="M305 410 L305 525"
+        stroke="#fff" stroke-width="4" opacity=".7"/>
+
+  <rect x="305" y="180" width="30" height="10"
+        rx="3" fill="#a61c28"/>
+
+</g>
+
+<!-- REFERENCE ELECTRODE -->
+<g id="reference-electrode">
+
+  <!-- Blue terminal -->
+  <rect x="407" y="125" width="36" height="65"
+        rx="7" fill="url(#blue)" stroke="#124a83" stroke-width="3"/>
+
+  <!-- Reference body -->
+  <rect x="415" y="180" width="20" height="280"
+        rx="5" fill="url(#metal)" stroke="#60778a" stroke-width="2"/>
+
+  <!-- Junction -->
+  <rect x="405" y="450" width="40" height="42"
+        rx="5" fill="#dce9f0" stroke="#637e91" stroke-width="2"/>
+
+  <rect x="412" y="492" width="26" height="12"
+        fill="#eaf3f8" stroke="#71889b" stroke-width="2"/>
+
+</g>
+
+<!-- COUNTER ELECTRODE -->
+<g id="counter-electrode">
+
+  <!-- Green terminal -->
+  <rect x="512" y="125" width="36" height="65"
+        rx="7" fill="url(#green)" stroke="#075b3a" stroke-width="3"/>
+
+  <!-- Metal rod -->
+  <path d="M530 180 L530 350"
+        stroke="url(#metal)" stroke-width="14"/>
+
+  <!-- Platinum coil -->
+  <path d="
+    M530 350
+    C480 350 480 370 530 370
+    C580 370 580 390 530 390
+    C480 390 480 410 530 410
+    C580 410 580 430 530 430
+    C480 430 480 450 530 450
+    C580 450 580 470 530 470
+    C480 470 480 490 530 490"
+    fill="none" stroke="#9caebc"
+    stroke-width="10" stroke-linecap="round"/>
+
+  <path d="M530 350 L530 490"
+        stroke="#e6f2fa" stroke-width="2"
+        opacity=".6" fill="none"/>
+
+</g>
+
+<!-- PORT LABELS -->
+<g font-family="Arial" font-size="17"
+   font-weight="bold" text-anchor="middle">
+
+  <text x="320" y="110" fill="#ad2731">WE PORT</text>
+  <text x="425" y="110" fill="#1769b5">RE PORT</text>
+  <text x="530" y="110" fill="#12824f">CE PORT</text>
+
+  <text x="320" y="560" fill="#233d58">Working</text>
+  <text x="320" y="581" fill="#233d58">Electrode</text>
+
+  <text x="425" y="525" fill="#233d58">Reference</text>
+  <text x="425" y="546" fill="#233d58">Electrode</text>
+
+  <text x="575" y="515" fill="#233d58">Counter</text>
+  <text x="575" y="536" fill="#233d58">Electrode</text>
+
+</g>
+
+<!-- ELECTROLYTE LABEL -->
+<g id="cell-electrolyte-label" font-family="Arial" font-size="20"
+   font-weight="bold" fill="#164e77">
+
+  <text x="425" y="620" text-anchor="middle">
+    ELECTROLYTE
+  </text>
+
+</g>
+
+<!-- ELECTRODE LEAD CONNECTORS -->
+<g id="cell-leads" font-family="Arial" font-size="14"
+   font-weight="bold" fill="#263f58">
+
+  <path d="M320 190 L320 220 L255 220"
+        fill="none" stroke="#b72d39" stroke-width="2"/>
+
+  <path d="M425 190 L425 220 L425 235"
+        fill="none" stroke="#1769b5" stroke-width="2"/>
+
+  <path d="M530 190 L530 220 L595 220"
+        fill="none" stroke="#13844f" stroke-width="2"/>
+
+</g>
+
+<!-- CELL BASE -->
+<ellipse cx="425" cy="680" rx="125" ry="12"
+         fill="#789ab5" opacity=".25"/>
+
+</svg>

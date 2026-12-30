@@ -8,24 +8,32 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <section class="language-gate" id="languageGate" aria-labelledby="welcomeTitle">
+    <div class="language-card">
+      <span class="kicker">IIT VIRTUAL LABS · ELECTROCHEMISTRY</span>
+      <h1 id="welcomeTitle">Welcome to Electrochemical Corrosion Testing Virtual Lab</h1>
+      <p>Choose Your Preferred Instruction Language</p>
+      <div class="language-choice"><button type="button" data-language-choice="en">English</button><button type="button" data-language-choice="hi" lang="hi">हिन्दी <span>(Hindi)</span></button></div>
+      <small>Instructions will be read aloud as you work. You can change the language any time.</small>
+    </div>
+  </section>
   <header class="topbar">
     <div class="brand-mark" aria-hidden="true">VL</div>
     <div class="brand-title"><strong>Electrochemical Corrosion Testing Virtual Lab</strong><span>Three electrode polarization workstation</span></div>
     <div class="header-status"><span class="status-led" id="labLed"></span><span id="labStatus">Setup required</span><i></i><span class="power-led" id="powerLed"></span><span id="powerStatus">Potentiostat off</span></div>
     <button class="help-button" id="helpBtn" type="button" aria-label="Show instructions">Help</button>
-    <button class="reset-button" id="resetBtn" type="button">Reset experiment</button>
   </header>
   <main class="workstation">
     <aside class="inventory panel" aria-label="Equipment inventory">
-      <div class="panel-title"><div><span class="kicker">EQUIPMENT</span><h2>Inventory</h2><span class="inventory-count">14 ITEMS · INTERACTIVE SETUP</span></div></div>
+      <div class="panel-title"><div><span class="kicker">EQUIPMENT</span><h2>Inventory</h2><span class="inventory-count">10 ITEMS Â· INTERACTIVE SETUP</span></div></div>
       <div class="inventory-list" id="inventoryList">
-        <button class="inventory-item" data-item="potentiostat"><span class="thumb instrument-thumb"><i></i></span><span><b>Potentiostat</b><small>Place on instrument bay</small></span><i class="item-state"></i></button>
-        <button class="inventory-item" data-item="cell"><span class="thumb cell-thumb"><i></i></span><span><b>Electrochemical cell</b><small>Place at centre anchor</small></span><i class="item-state"></i></button>
-        <button class="inventory-item" data-item="holder"><span class="thumb holder-thumb"><i></i></span><span><b>Electrode holder</b><small>Seat on cell rim</small></span><i class="item-state"></i></button>
+        <button class="inventory-item" data-item="potentiostat" hidden><span class="thumb instrument-thumb"><i></i></span><span><b>Potentiostat</b><small>Place on instrument bay</small></span><i class="item-state"></i></button>
+        <button class="inventory-item" data-item="cell" hidden><span class="thumb cell-thumb"><i></i></span><span><b>Electrochemical cell</b><small>Place at centre anchor</small></span><i class="item-state"></i></button>
+        <button class="inventory-item" data-item="holder" hidden><span class="thumb holder-thumb"><i></i></span><span><b>Electrode holder</b><small>Seat on cell rim</small></span><i class="item-state"></i></button>
         <button class="inventory-item" data-item="working"><span class="thumb we-thumb">WE</span><span><b>Working electrode</b><small>Mild steel specimen</small></span><i class="item-state"></i></button>
         <button class="inventory-item" data-item="reference"><span class="thumb re-thumb">RE</span><span><b>Reference electrode</b><small>Ag / AgCl</small></span><i class="item-state"></i></button>
         <button class="inventory-item" data-item="counter"><span class="thumb ce-thumb">CE</span><span><b>Counter electrode</b><small>Platinum mesh</small></span><i class="item-state"></i></button>
-        <button class="inventory-item" data-item="wires"><span class="thumb wire-thumb"><i></i></span><span><b>Connecting wires</b><small>Use electrode then port</small></span><i class="item-state"></i></button>
+        <button class="inventory-item" data-item="wires" hidden><span class="thumb wire-thumb"><i></i></span><span><b>Connecting wires</b><small>Use electrode then port</small></span><i class="item-state"></i></button>
         <button class="inventory-item support-item" data-item="beaker"><span class="thumb glass-thumb">B</span><span><b>Beaker</b><small>Support glassware</small></span><i class="item-state"></i></button>
         <button class="inventory-item support-item" data-item="cylinder"><span class="thumb glass-thumb">MC</span><span><b>Measuring cylinder</b><small>Volume measure</small></span><i class="item-state"></i></button>
         <button class="inventory-item support-item" data-item="water"><span class="thumb bottle-thumb">DW</span><span><b>Distilled water bottle</b><small>Rinse water</small></span><i class="item-state"></i></button>
@@ -34,14 +42,17 @@
         <button class="inventory-item support-item" data-item="rod"><span class="thumb glass-thumb">R</span><span><b>Glass rod</b><small>Stir solution</small></span><i class="item-state"></i></button>
         <button class="inventory-item support-item" data-item="thermometer"><span class="thumb glass-thumb">T</span><span><b>Thermometer</b><small>Monitor temperature</small></span><i class="item-state"></i></button>
       </div>
+      <div class="connection-progress" id="connectionProgress" hidden><div><b>Electrical Connections</b><strong id="connectionCount">0/3 Connected</strong></div><span>WE: <b id="connectionWE">Not connected</b></span><span>RE: <b id="connectionRE">Not connected</b></span><span>CE: <b id="connectionCE">Not connected</b></span></div>
     </aside>
 
     <section class="workspace panel">
-      <div class="workspace-heading"><div><span class="kicker">SIMULATION WORKSPACE</span><h1>Laboratory bench</h1></div><div class="interaction-hint instructor-copy" id="interactionHint"><b id="guideTitle">Current step</b><span id="guideInstruction">Select equipment to begin assembly.</span><div class="voice-controls"><label class="voice-language">Language<select id="voiceLanguage" aria-label="Instruction language"><option value="en">English</option><option value="hi">Hindi</option><option value="hinglish">Hinglish</option><option value="bn">Bengali</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="mr">Marathi</option></select></label><button type="button" id="voicePlay" aria-label="Play current instruction" title="Read instruction">&#9654; Read</button><button type="button" id="voicePause" aria-label="Pause speech" title="Pause">&#10074;&#10074;</button><button type="button" id="voiceResume" aria-label="Resume speech" title="Resume">&#9654;</button><button type="button" id="voiceStop" aria-label="Stop speech" title="Stop">&#9632;</button><label class="auto-read"><input id="autoRead" type="checkbox">Auto</label></div><small id="voiceStatus" class="voice-status" role="status" aria-live="polite"></small></div></div>
+      <div class="workspace-heading"><div class="interaction-hint instructor-copy" id="interactionHint"><b id="guideTitle">Current step</b><span id="guideInstruction">Select equipment to begin assembly.</span><div class="voice-controls"><label class="voice-language">Language<select id="voiceLanguage" aria-label="Instruction language"><option value="en">English</option><option value="hi" lang="hi">हिन्दी</option></select></label><button type="button" id="voicePlay" aria-label="Play or resume current instruction" title="Play or resume">&#9654; Play / Resume</button><button type="button" id="voicePause" aria-label="Pause speech" title="Pause">&#9208; Pause</button><button type="button" id="voiceReplay" aria-label="Replay current instruction" title="Replay">&#8635; Replay</button><button type="button" id="voiceStop" aria-label="Stop speech" title="Stop">&#9209; Stop</button><label class="auto-read"><input id="autoRead" type="checkbox" checked disabled>Auto</label></div><small id="voiceStatus" class="voice-status" role="status" aria-live="polite">Stopped</small></div></div>
       <div class="scene-wrap">
-        <svg id="labScene" viewBox="0 0 1400 560" role="img" aria-label="Interactive electrochemical corrosion laboratory workspace">
+        <svg id="labScene" viewBox="0 0 1400 560" preserveAspectRatio="none" role="img" aria-label="Interactive electrochemical corrosion laboratory workspace">
           <defs>
-            <linearGradient id="benchTop" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#f5f8fa"/><stop offset="1" stop-color="#dce5e9"/></linearGradient>
+            <linearGradient id="benchTop" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#53606b"/><stop offset=".45" stop-color="#333e49"/><stop offset="1" stop-color="#18232d"/></linearGradient>
+            <linearGradient id="labWall" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#566573"/><stop offset=".55" stop-color="#8d979e"/><stop offset="1" stop-color="#46515c"/></linearGradient>
+            <linearGradient id="benchFront" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#394650"/><stop offset="1" stop-color="#17222c"/></linearGradient>
             <linearGradient id="glassBody" x1="0" x2="1"><stop stop-color="#d6edf2" stop-opacity=".72"/><stop offset=".3" stop-color="#fff" stop-opacity=".18"/><stop offset=".7" stop-color="#eaf8fa" stop-opacity=".28"/><stop offset="1" stop-color="#b9dce4" stop-opacity=".68"/></linearGradient>
             <linearGradient id="liquidFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9dd9d1" stop-opacity=".85"/><stop offset="1" stop-color="#4d9f99" stop-opacity=".95"/></linearGradient>
             <linearGradient id="metalBody" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#637681"/><stop offset=".28" stop-color="#e7eef1"/><stop offset=".52" stop-color="#a8b8c0"/><stop offset=".78" stop-color="#f4f7f8"/><stop offset="1" stop-color="#627783"/></linearGradient>
@@ -51,32 +62,42 @@
             <filter id="equipmentShadow" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#20394b" flood-opacity=".19"/></filter>
             <clipPath id="cellInside"><path d="M390 205H610V390Q610 415 586 415H414Q390 415 390 390Z"/></clipPath>
           </defs>
-          <rect width="1400" height="560" fill="#eef3f5"/>
-          <path d="M0 0H1400V333H0Z" fill="#f6f8f9"/>
-          <path d="M0 332L1400 282V560H0Z" fill="url(#benchTop)"/>
-          <path d="M0 333L1400 282" stroke="#bdcbd1" stroke-width="3"/>
-          <path d="M0 542L1400 494V560H0Z" fill="#d4dee3" opacity=".72"/>
+          <rect width="1400" height="560" fill="url(#labWall)"/>
+          <g opacity=".72" filter="url(#softShadow)">
+            <path d="M0 74H1400M0 204H1400" stroke="#25313b" stroke-width="12"/>
+            <path d="M0 82H1400M0 211H1400" stroke="#c5cbd0" stroke-width="5"/>
+            <rect x="62" y="94" width="95" height="94" fill="#d9e1e4"/><rect x="173" y="110" width="74" height="78" fill="#8797a0"/>
+            <rect x="280" y="103" width="48" height="85" fill="#d8e2e5"/><rect x="342" y="122" width="68" height="66" fill="#82939d"/>
+            <rect x="506" y="95" width="105" height="93" fill="#d5dfe2"/><rect x="626" y="112" width="54" height="76" fill="#8a9aa1"/>
+            <rect x="770" y="102" width="64" height="86" fill="#d6dfe1"/><rect x="850" y="118" width="93" height="70" fill="#85959c"/>
+            <rect x="1050" y="96" width="84" height="92" fill="#d9e1e3"/><rect x="1154" y="112" width="70" height="76" fill="#89979e"/>
+          </g>
+          <path d="M0 327L1400 286V560H0Z" fill="url(#benchTop)"/>
+          <path d="M0 329L1400 287" stroke="#aeb8be" stroke-width="5" opacity=".75"/>
+          <path d="M0 488L1400 454V560H0Z" fill="url(#benchFront)"/>
+          <path d="M0 493L1400 459" stroke="#72808a" stroke-width="3" opacity=".55"/>
+          <g opacity=".18" filter="url(#softShadow)"><path d="M190 354V470" stroke="#76dca6" stroke-width="22"/><path d="M680 350V456" stroke="#8cc8e8" stroke-width="17"/><path d="M1060 340V450" stroke="#65b7df" stroke-width="19"/></g>
 
-          <g id="sceneEquipment" transform="translate(-179 -70) scale(1.15)">
-          <g id="potAnchor" class="placement-anchor" data-zone="potZone" transform="translate(130 0)"><rect x="60" y="119" width="250" height="211" rx="13"/><text x="185" y="349" text-anchor="middle">POTENTIOSTAT BAY</text></g>
-          <g id="cellAnchor" class="placement-anchor" data-zone="cellZone" transform="translate(250 0)"><ellipse cx="500" cy="368" rx="155" ry="153"/><text x="500" y="535" text-anchor="middle">CELL POSITION</text></g>
+          <g id="sceneEquipment" transform="translate(-214 -84) scale(1.2)">
           <g id="supportAnchor" class="placement-anchor" data-zone="supportZone" transform="translate(430 0)"><rect x="620" y="130" width="300" height="355" rx="12"/><text x="770" y="507" text-anchor="middle">SUPPORT EQUIPMENT AREA</text></g>
 
           <g id="potentiostat" class="scene-object" data-component="potentiostat" filter="url(#equipmentShadow)" transform="translate(130 0)" style="display:none">
-            <rect x="76" y="135" width="224" height="174" rx="12" fill="url(#instrumentCase)" stroke="#8397a1" stroke-width="2"/>
+            <foreignObject x="45" y="70" width="350" height="215"><div xmlns="http://www.w3.org/1999/xhtml" style="width:350px;height:215px"><object id="assetPotentiostat" data="potentiostat.svg" type="image/svg+xml" style="width:100%;height:100%;pointer-events:none" aria-label="Potentiostat"></object></div></foreignObject>
+            <rect x="76" y="135" width="224" height="174" rx="0" fill="url(#instrumentCase)" stroke="#8397a1" stroke-width="2"/>
             <path d="M86 147Q88 140 97 140H279Q290 140 290 151V157H86Z" fill="#f7fafb" opacity=".8"/>
-            <rect x="97" y="161" width="153" height="75" rx="5" fill="url(#screen)" stroke="#637984" stroke-width="2"/>
-            <text x="110" y="180" class="lcd-label">POTENTIOSTAT</text><text id="lcdPotential" x="110" y="202" class="lcd-value">E  ---.--- V</text><text id="lcdCurrent" x="110" y="222" class="lcd-value">I  ---.-- µA</text>
+            <rect x="97" y="161" width="153" height="75" rx="0" fill="url(#screen)" stroke="#637984" stroke-width="2"/>
+            <text x="110" y="180" class="lcd-label">POTENTIOSTAT</text><text id="lcdPotential" x="110" y="202" class="lcd-value">E  ---.--- V</text><text id="lcdCurrent" x="110" y="222" class="lcd-value">I  ---.-- ÂµA</text>
             <g class="instrument-button"><circle cx="271" cy="179" r="7"/><circle cx="271" cy="204" r="7"/><circle cx="271" cy="229" r="7"/></g>
             <text x="98" y="258" class="port-text">ELECTRODE TERMINALS</text>
-            <g class="port-target" data-port="WE" tabindex="0" role="button" aria-label="Potentiostat working electrode port"><circle class="port-hit" cx="128" cy="280" r="19"/><circle class="port-ring" cx="128" cy="280" r="11"/><circle cx="128" cy="280" r="5" fill="#19323d"/><text x="128" y="303" text-anchor="middle">WE</text></g>
-            <g class="port-target" data-port="RE" tabindex="0" role="button" aria-label="Potentiostat reference electrode port"><circle class="port-hit" cx="188" cy="280" r="19"/><circle class="port-ring" cx="188" cy="280" r="11"/><circle cx="188" cy="280" r="5" fill="#19323d"/><text x="188" y="303" text-anchor="middle">RE</text></g>
-            <g class="port-target" data-port="CE" tabindex="0" role="button" aria-label="Potentiostat counter electrode port"><circle class="port-hit" cx="248" cy="280" r="19"/><circle class="port-ring" cx="248" cy="280" r="11"/><circle cx="248" cy="280" r="5" fill="#19323d"/><text x="248" y="303" text-anchor="middle">CE</text></g>
-            <g id="powerSwitch" class="power-switch" tabindex="0" role="button" aria-label="Potentiostat power switch"><circle cx="281" cy="153" r="9"/><text x="281" y="157" text-anchor="middle">I</text></g>
+            <g class="port-target" data-port="WE" tabindex="0" role="button" aria-label="Potentiostat working electrode port"><circle class="port-hit" cx="137.36" cy="236.14" r="28"/></g>
+            <g class="port-target" data-port="RE" tabindex="0" role="button" aria-label="Potentiostat reference electrode port"><circle class="port-hit" cx="220" cy="236.14" r="28"/></g>
+            <g class="port-target" data-port="CE" tabindex="0" role="button" aria-label="Potentiostat counter electrode port"><circle class="port-hit" cx="302.64" cy="236.14" r="28"/></g>
+            <g id="powerSwitch" class="power-switch" tabindex="0" role="button" aria-label="Potentiostat power button"><circle cx="288.056" cy="114" r="19"/><text x="288.056" y="118" text-anchor="middle">I</text></g>
             <text x="185" y="326" text-anchor="middle" class="object-label">POTENTIOSTAT / GALVANOSTAT</text>
           </g>
 
           <g id="cell" class="scene-object" data-component="cell" transform="translate(250 0)" style="display:none">
+            <foreignObject x="304" y="60" width="408" height="364.8"><div xmlns="http://www.w3.org/1999/xhtml" style="width:408px;height:364.8px"><object id="assetCell" data="ELECTROCHEMICAL.SVG" type="image/svg+xml" style="width:100%;height:100%;pointer-events:none" aria-label="Electrochemical cell"></object></div></foreignObject>
             <ellipse cx="500" cy="423" rx="133" ry="28" fill="#728994" opacity=".2" filter="url(#softShadow)"/>
             <path d="M382 197Q382 184 397 184H603Q618 184 618 197V407Q618 431 594 431H406Q382 431 382 407Z" fill="url(#glassBody)" stroke="#6a98a8" stroke-width="4" filter="url(#equipmentShadow)"/>
             <path d="M386 202H614" stroke="#f7ffff" stroke-width="6" opacity=".88"/>
@@ -87,53 +108,50 @@
             <text id="solutionText" x="500" y="386" text-anchor="middle" class="solution-text" opacity="0">ELECTROLYTE</text>
             <g class="electrode-slot" data-zone="holderZone"><ellipse cx="500" cy="197" rx="92" ry="10"/><text x="500" y="184" text-anchor="middle">HOLDER SEAT</text></g>
             <g class="electrode-slot" data-zone="slotWE"><circle cx="458" cy="198" r="17"/><text x="458" y="174" text-anchor="middle">WE</text></g>
-            <g class="electrode-slot" data-zone="slotRE"><circle cx="500" cy="198" r="17"/><text x="500" y="174" text-anchor="middle">RE</text></g>
-            <g class="electrode-slot" data-zone="slotCE"><circle cx="542" cy="198" r="17"/><text x="542" y="174" text-anchor="middle">CE</text></g>
+            <g class="electrode-slot" data-zone="slotRE"><circle cx="508" cy="198" r="17"/><text x="508" y="174" text-anchor="middle">RE</text></g>
+            <g class="electrode-slot" data-zone="slotCE"><circle cx="558" cy="198" r="17"/><text x="558" y="174" text-anchor="middle">CE</text></g>
             <g id="holder" class="scene-object" data-component="holder" style="display:none" filter="url(#equipmentShadow)"><path d="M386 196H614L604 211H396Z" fill="url(#metalBody)" stroke="#617985" stroke-width="2"/><ellipse cx="458" cy="199" rx="10" ry="5" fill="#344c58"/><ellipse cx="500" cy="199" rx="10" ry="5" fill="#344c58"/><ellipse cx="542" cy="199" rx="10" ry="5" fill="#344c58"/><text x="500" y="226" text-anchor="middle" class="tiny-label">THREE-POSITION ELECTRODE HOLDER</text></g>
-            <g class="electrode-hit-target" data-zone="slotWE"><circle cx="458" cy="199" r="12"/></g><g class="electrode-hit-target" data-zone="slotRE"><circle cx="500" cy="199" r="12"/></g><g class="electrode-hit-target" data-zone="slotCE"><circle cx="542" cy="199" r="12"/></g>
-            <g id="working" class="electrode" data-component="electrodeWE" data-zone="specimenZone" style="display:none"><path d="M458 162V357" stroke="url(#metalBody)" stroke-width="12"/><rect x="448" y="342" width="20" height="47" rx="3" fill="#936c4f" stroke="#5f4939" stroke-width="2"/><path d="M450 350H466" stroke="#dbc1a8" stroke-width="2"/><text x="435" y="153" text-anchor="end" class="electrode-label">WE · MILD STEEL</text></g>
-            <g id="reference" class="electrode" data-component="electrodeRE" style="display:none"><path d="M500 159V280L511 300V335" fill="none" stroke="#dcebed" stroke-width="11"/><path d="M500 159V280L511 300V335" fill="none" stroke="#748f99" stroke-width="2"/><rect x="502" y="328" width="18" height="31" rx="7" fill="#a7c4ce" stroke="#55717e" stroke-width="2"/><path d="M505 351H517" stroke="#2c6780" stroke-width="3"/><text x="516" y="153" class="electrode-label">RE · Ag/AgCl</text></g>
-            <g id="counter" class="electrode" data-component="electrodeCE" style="display:none"><path d="M542 160V330" stroke="#a88644" stroke-width="5"/><path d="M530 331H554V381H530Z" fill="#d9c58c" fill-opacity=".24" stroke="#b68c3c" stroke-width="3"/><path d="M530 340L554 348M554 340L530 348M530 356L554 364M554 356L530 364M530 372L554 380" stroke="#b68c3c" stroke-width="2"/><text x="561" y="153" class="electrode-label">CE · Pt MESH</text></g>
+            <g class="electrode-hit-target" data-zone="slotWE"><circle cx="458" cy="199" r="12"/></g><g class="electrode-hit-target" data-zone="slotRE"><circle cx="508" cy="199" r="12"/></g><g class="electrode-hit-target" data-zone="slotCE"><circle cx="558" cy="199" r="12"/></g>
+            <g id="working" class="electrode" data-component="electrodeWE" data-zone="specimenZone" style="display:none"><path d="M458 120V357" stroke="url(#metalBody)" stroke-width="12"/><rect x="448" y="342" width="20" height="47" rx="3" fill="#936c4f" stroke="#5f4939" stroke-width="2"/><path d="M450 350H466" stroke="#dbc1a8" stroke-width="2"/><text x="435" y="153" text-anchor="end" class="electrode-label">WE Â· MILD STEEL</text></g>
+            <g id="reference" class="electrode" data-component="electrodeRE" style="display:none"><path d="M508 120V280L519 300V335" fill="none" stroke="#dcebed" stroke-width="11"/><path d="M508 120V280L519 300V335" fill="none" stroke="#748f99" stroke-width="2"/><rect x="502" y="328" width="18" height="31" rx="7" fill="#a7c4ce" stroke="#55717e" stroke-width="2"/><path d="M505 351H517" stroke="#2c6780" stroke-width="3"/><text x="516" y="153" class="electrode-label">RE Â· Ag/AgCl</text></g>
+            <g id="counter" class="electrode" data-component="electrodeCE" style="display:none"><path d="M558 120V330" stroke="#a88644" stroke-width="5"/><path d="M546 331H570V381H546Z" fill="#d9c58c" fill-opacity=".24" stroke="#b68c3c" stroke-width="3"/><path d="M546 340L570 348M570 340L546 348M546 356L570 364M570 356L546 364M546 372L570 380" stroke="#b68c3c" stroke-width="2"/><text x="561" y="153" class="electrode-label">CE Â· Pt MESH</text></g>
           </g>
 
-          <g id="supportEquipment" class="support-equipment" transform="translate(430 0)">
+          <g id="supportEquipment" class="support-equipment" transform="translate(300 0)">
             <g class="support-object" data-support="beaker" data-zone="beakerZone" transform="translate(650 164)" style="display:none"><path d="M12 8H80L73 108Q71 117 62 117H30Q21 117 19 108Z" fill="url(#glassBody)" stroke="#7ca5b1" stroke-width="3"/><path d="M20 70H72L69 107H23Z" fill="#91cfc8" fill-opacity=".7"/><ellipse cx="46" cy="9" rx="34" ry="6" fill="none" stroke="#7ca5b1" stroke-width="3"/><text x="46" y="135" text-anchor="middle">BEAKER</text></g>
             <g class="support-object" data-support="cylinder" transform="translate(755 158)" style="display:none"><path d="M25 14H66V111H25Z" fill="url(#glassBody)" stroke="#7ca5b1" stroke-width="3"/><path d="M27 82H64V108H27Z" fill="#9bd4cf" fill-opacity=".7"/><path d="M29 35H43M29 48H39M29 61H43M29 74H39M29 87H43" stroke="#66828e" stroke-width="2"/><path d="M16 115H75" stroke="#667f89" stroke-width="7" stroke-linecap="round"/><text x="45" y="135" text-anchor="middle">MEASURE</text></g>
             <g class="support-object" data-support="water" transform="translate(855 164)" style="display:none"><path d="M26 25H72V102Q72 111 64 111H34Q26 111 26 102Z" fill="#c7e8ef" fill-opacity=".78" stroke="#7198a6" stroke-width="3"/><path d="M37 9H61V26H37Z" fill="#e5edf0" stroke="#78909a" stroke-width="2"/><rect x="37" y="60" width="24" height="24" rx="3" fill="#eef7f9" stroke="#9fb6bf"/><text x="49" y="76" text-anchor="middle">DI</text><text x="49" y="132" text-anchor="middle">DISTILLED</text></g>
-            <g class="support-object" data-support="electrolyte" data-zone="solutionZone" transform="translate(650 326)" style="display:none"><path d="M24 27H74V101Q74 112 64 112H34Q24 112 24 101Z" fill="#d9d2ad" fill-opacity=".72" stroke="#8e876d" stroke-width="3"/><path d="M36 10H62V28H36Z" fill="#596d78"/><rect x="34" y="58" width="30" height="25" rx="3" fill="#fbfaf4" stroke="#aea989"/><text x="49" y="75" text-anchor="middle">NaCl</text><text x="49" y="132" text-anchor="middle">SOLUTION</text></g>
-            <g class="support-object" data-support="pipette" transform="translate(755 438)" style="display:none"><path d="M18 10L76 10L85 17L76 24H18Z" fill="url(#glassBody)" stroke="#7798a2" stroke-width="2"/><path d="M34 10V24M57 10V24" stroke="#9bb4bc" stroke-width="2"/><text x="49" y="44" text-anchor="middle">PIPETTE</text></g>
-            <g class="support-object" data-support="rod" transform="translate(855 438)" style="display:none"><g id="rodStir"><path d="M15 15H81" stroke="#d3e8ed" stroke-width="9" stroke-linecap="round"/><path d="M20 12H77" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g><text x="48" y="44" text-anchor="middle">GLASS ROD</text></g>
-            <g class="support-object" data-support="thermometer" transform="translate(755 292)" style="display:none"><rect x="10" y="8" width="17" height="84" rx="8" fill="#f7fbfc" stroke="#6f8d98" stroke-width="2"/><path d="M18 24V75" stroke="#c95256" stroke-width="4"/><circle cx="18" cy="91" r="11" fill="#c95256" stroke="#8b4247" stroke-width="2"/><text x="18" y="119" text-anchor="middle">TEMP</text></g>
+            <g class="support-object" data-support="electrolyte" data-zone="solutionZone" transform="translate(650 326)" style="display:none"><path d="M24 27H74V101Q74 112 64 112H34Q24 112 24 101Z" fill="#d9d2ad" fill-opacity=".72" stroke="#8e876d" stroke-width="3"/><path d="M36 10H62V28H36Z" fill="#596d78"/><rect x="30" y="54" width="38" height="30" rx="1" fill="#fbfaf4" stroke="#aea989"/><text x="49" y="73" text-anchor="middle" class="bottle-label">3.5% NaCl</text><text x="49" y="132" text-anchor="middle">SOLUTION</text></g>
+            <g class="support-object" data-support="pipette" transform="translate(755 385)" style="display:none"><path d="M18 10L76 10L85 17L76 24H18Z" fill="url(#glassBody)" stroke="#7798a2" stroke-width="2"/><path d="M34 10V24M57 10V24" stroke="#9bb4bc" stroke-width="2"/><text x="49" y="44" text-anchor="middle">PIPETTE</text></g>
+            <g class="support-object" data-support="rod" transform="translate(855 385)" style="display:none"><g id="rodStir"><path d="M15 15H81" stroke="#d3e8ed" stroke-width="9" stroke-linecap="round"/><path d="M20 12H77" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g><text x="48" y="44" text-anchor="middle">GLASS ROD</text></g>
+            <g class="support-object" data-support="thermometer" transform="translate(755 292)" style="display:none"><g transform="translate(5.4 2.4) scale(.7)"><rect x="10" y="8" width="17" height="142" rx="8" fill="#f7fbfc" stroke="#6f8d98" stroke-width="2"/><path d="M18 24V128" stroke="#c95256" stroke-width="4"/><circle cx="18" cy="150" r="11" fill="#c95256" stroke="#8b4247" stroke-width="2"/><text x="18" y="178" text-anchor="middle">TEMP</text></g></g>
           </g>
 
+          <g id="rinsingVisual" display="none" pointer-events="none"><path id="rinseStream" d="M1126 170C1118 187 1135 202 1126 226" fill="none" stroke="#90dcff" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 6"/><text x="1126" y="150" text-anchor="middle" class="tiny-label">RINSING</text></g>
+          <g id="stirSwirl" display="none" pointer-events="none"><ellipse cx="758" cy="306" rx="52" ry="16" fill="none" stroke="#a9fff2" stroke-width="4" stroke-dasharray="18 10"/><ellipse cx="758" cy="306" rx="35" ry="10" fill="none" stroke="#e3fffa" stroke-width="2" stroke-dasharray="12 8"/></g>
+
           <g id="cables" aria-hidden="true">
-            <path id="wireWE" class="wire we-wire" d="M258 280C355 330 570 350 708 165"/>
-            <path id="wireRE" class="wire re-wire" d="M318 280C420 340 635 326 750 163"/>
-            <path id="wireCE" class="wire ce-wire" d="M378 280C500 335 690 310 792 163"/>
+            <path id="wireWE" class="wire we-wire" d="M241 237C355 330 570 350 708 198"/>
+            <path id="wireRE" class="wire re-wire" d="M279 237C420 340 635 326 758 198"/>
+            <path id="wireCE" class="wire ce-wire" d="M317 237C500 335 690 310 808 198"/>
+            <path id="wirePreview" class="wire wire-preview"/>
           </g>
-          <g id="wirePlugs" aria-hidden="true"><circle id="plugWE" class="wire-plug we-plug" cx="258" cy="280" r="8"/><circle id="plugRE" class="wire-plug re-plug" cx="318" cy="280" r="8"/><circle id="plugCE" class="wire-plug ce-plug" cx="378" cy="280" r="8"/></g>
-          <g id="cellTouch" class="cell-fill-target" data-component="cell" data-zone="cellZone" transform="translate(250 0)" aria-label="Electrochemical cell interaction surface"><ellipse cx="500" cy="315" rx="105" ry="112" fill="transparent"/></g>
+          <g id="wirePlugs" aria-label="Unconnected wire ends"><circle id="plugWE" class="wire-free-end we-plug" data-wire="working" cx="708" cy="120" r="9" tabindex="0" role="button" aria-label="Drag working electrode wire end"/><circle id="plugRE" class="wire-free-end re-plug" data-wire="reference" cx="758" cy="120" r="9" tabindex="0" role="button" aria-label="Drag reference electrode wire end"/><circle id="plugCE" class="wire-free-end ce-plug" data-wire="counter" cx="808" cy="120" r="9" tabindex="0" role="button" aria-label="Drag counter electrode wire end"/></g>
           </g>
         </svg>
         <div class="scene-toast" id="sceneToast" role="status" aria-live="polite"></div>
       </div>
-      <div class="workspace-foot"><span><i class="legend-we"></i>WE · mild steel</span><span><i class="legend-re"></i>RE · Ag/AgCl</span><span><i class="legend-ce"></i>CE · platinum mesh</span><span class="foot-help">Select an electrode, then click its matching potentiostat port to connect.</span></div>
+      <div class="workspace-foot"><span><i class="legend-we"></i>WE Â· mild steel</span><span><i class="legend-re"></i>RE Â· Ag/AgCl</span><span><i class="legend-ce"></i>CE Â· platinum mesh</span><span class="foot-help">Drag each loose wire end to its matching potentiostat terminal.</span></div>
     </section>
-
-    <aside class="instrument-panel panel">
-      <div class="instrument-selection"><div class="panel-title"><div><span class="kicker">INSTRUMENT / SELECTION</span><h2 id="selectedName">Workstation status</h2></div><span class="selection-tag" id="selectionTag">READY</span></div><p class="selected-description" id="selectedDescription">Select equipment to inspect its role and status.</p></div>
-      <div class="instrument-readouts"><div class="instrument-chip"><span>Potentiostat</span><b id="potStatus">Not placed</b></div><div class="instrument-chip"><span>Power</span><b id="powerReadout">Off</b></div><div class="instrument-chip"><span>Cell</span><b id="cellStatus">Not placed</b></div><div class="instrument-chip"><span>Electrodes</span><b id="electrodeStatus">0 / 3 placed</b></div><div class="instrument-chip"><span>Electrolyte</span><b id="electrolyteStatus">Not added</b></div></div>
-      <div class="connection-list"><div class="connection-title">LEADS</div><div class="connection-row"><i class="connection-dot we-dot"></i><span>WE</span><b id="statusWE">Open</b></div><div class="connection-row"><i class="connection-dot re-dot"></i><span>RE</span><b id="statusRE">Open</b></div><div class="connection-row"><i class="connection-dot ce-dot"></i><span>CE</span><b id="statusCE">Open</b></div></div>
-      <div class="solution-controls"><label class="control-label" for="solutionType">Electrolyte<select id="solutionType"><option value="NaCl">Sodium chloride</option><option value="HCl">Hydrochloric acid</option></select></label><label class="control-label concentration-label" for="concentration">Concentration <output id="concValue">0.5 M</output><input id="concentration" type="range" min="0" max="3" step="1" value="1"></label></div>
-    </aside>
 
     <section class="results panel" id="resultsPanel">
-      <div class="results-heading"><span class="kicker">MEASUREMENT</span><h2>Live response</h2><div class="graph-legend"><i class="potential-line"></i>Potential <i class="current-line"></i>Current</div><div class="simulation-label">Simulated Educational Data — Not Real Experimental Measurements</div></div>
-      <div class="live-values"><div><small>Potential</small><b id="resultPotential">—</b><em>V</em></div><div><small>Current density</small><b id="resultCurrent">—</b><em>µA/cm²</em></div><div><small>E<sub>corr</sub></small><b id="resultEcorr">—</b><em>mV</em></div><div><small>i<sub>corr</sub></small><b id="resultIcorr">—</b><em>µA/cm²</em></div><div><small>Corrosion rate</small><b id="resultRate">—</b><em>mpy</em></div></div>
+      <div class="results-heading"><span class="kicker">MEASUREMENT</span><h2>Live response</h2><div class="graph-legend"><i class="potential-line"></i>Potential <i class="current-line"></i>Current</div><div class="simulation-label">Simulated Educational Data â€” Not Real Experimental Measurements</div></div>
+      <div class="live-values"><div><small>Potential</small><b id="resultPotential">â€”</b><em>V</em></div><div><small>Current density</small><b id="resultCurrent">â€”</b><em>ÂµA/cmÂ²</em></div><div><small>E<sub>corr</sub></small><b id="resultEcorr">â€”</b><em>mV</em></div><div><small>i<sub>corr</sub></small><b id="resultIcorr">â€”</b><em>ÂµA/cmÂ²</em></div><div><small>Corrosion rate</small><b id="resultRate">â€”</b><em>mpy</em></div></div>
       <div class="result-chart"><canvas id="responseChart" aria-label="Simulated potential and current versus time"></canvas></div>
-      <div class="simulation-controls"><span id="simulationMessage">Place the cell and electrodes, add electrolyte, connect all ports, then power the instrument.</span><button id="startBtn" type="button" disabled>Start</button><button id="pauseBtn" type="button" disabled>Pause</button><button id="stopBtn" type="button" disabled>Stop</button></div>
+      <div class="simulation-controls"><span id="simulationMessage">Place the cell and electrodes, add electrolyte, connect all ports, then power the instrument.</span><button id="startBtn" type="button" disabled>Start</button><button class="reset-button" id="resetBtn" type="button">Reset experiment</button><button id="pauseBtn" type="button" disabled>Pause</button><button id="stopBtn" type="button" disabled>Stop</button></div>
     </section>
   </main>
+  <div class="equipment-tooltip" id="equipmentTooltip" role="tooltip" hidden><strong id="equipmentTooltipName"></strong><span id="equipmentTooltipDescription"></span><button id="equipmentTooltipNext" type="button" hidden>Next</button></div>
   <section class="student-calculations panel" aria-labelledby="calcTitle">
     <div class="calculation-heading"><div><span class="kicker">POST-EXPERIMENT WORKSHEET</span><h2 id="calcTitle">Student Calculations</h2></div><p id="calcStatus" role="status">Complete the polarization scan to load I<sub>corr</sub>.</p></div>
     <div class="calculation-grid">
@@ -145,22 +163,24 @@
         <button class="primary-small" type="submit">Check Answer</button><span class="calc-feedback" id="ewFeedback" aria-live="polite"></span><small class="revealed-result" id="ewResult" aria-live="polite"></small>
       </form>
       <form class="calculation-card" id="rateForm" novalidate>
-        <h3>Corrosion rate</h3><p>CR = (0.00327 × I<sub>corr</sub> × EW) / Density</p>
-        <div class="calc-readout"><span>Experiment I<sub>corr</sub></span><b id="calcIcorr">—</b><small>µA/cm²</small></div>
+        <h3>Corrosion rate</h3><p>CR = (0.00327 Ã— I<sub>corr</sub> Ã— EW) / Density</p>
+        <div class="calc-readout"><span>Experiment I<sub>corr</sub></span><b id="calcIcorr">â€”</b><small>ÂµA/cmÂ²</small></div>
         <label>Equivalent weight <input id="rateEW" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="g/equiv"></label>
-        <label>Material density <input id="density" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="g/cm³"></label>
+        <label>Material density <input id="density" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="g/cmÂ³"></label>
         <label>Your corrosion rate answer <input id="rateAnswer" type="number" step="any" inputmode="decimal" placeholder="Enter your answer"></label>
         <button class="primary-small" type="submit" disabled>Check Answer</button><span class="calc-feedback" id="rateFeedback" aria-live="polite"></span>
       </form>
       <div class="calculation-card observation-card">
-        <h3>Observation &amp; result</h3><div class="table-wrap"><table><thead><tr><th>I<sub>corr</sub><br>(µA/cm²)</th><th>EW<br>(g/equiv)</th><th>Density<br>(g/cm³)</th><th>CR<br>(mm/year)</th></tr></thead><tbody><tr><td id="obsIcorr">—</td><td id="obsEW">—</td><td id="obsDensity">—</td><td id="obsRate">—</td></tr></tbody></table></div>
+        <h3>Observation &amp; result</h3><div class="table-wrap"><table><thead><tr><th>I<sub>corr</sub><br>(ÂµA/cmÂ²)</th><th>EW<br>(g/equiv)</th><th>Density<br>(g/cmÂ³)</th><th>CR<br>(mm/year)</th></tr></thead><tbody><tr><td id="obsIcorr">â€”</td><td id="obsEW">â€”</td><td id="obsDensity">â€”</td><td id="obsRate">â€”</td></tr></tbody></table></div>
         <p id="finalResult" class="final-result" aria-live="polite">Finish the scan and submit your calculations to record a result.</p>
         <small class="data-note">This workstation uses simulated educational polarization data. No material selector is present; the specimen is mild steel.</small>
       </div>
     </div>
   </section>
   <div class="guide-arrow" id="guideArrow" aria-hidden="true"></div>
-  <dialog id="helpDialog"><form method="dialog"><h2>Using the virtual lab</h2><ol><li>Select cell and potentiostat and click their highlighted bench anchors.</li><li>Select the holder and click the highlighted cell rim.</li><li>Select WE, RE, and CE one at a time, then click the matching highlighted holder slot.</li><li>Place the beaker and distilled water in the support area. Select Distilled water and click the beaker, then select Beaker and click the mild steel specimen to rinse it.</li><li>Place the measuring cylinder and electrolyte container. Select Measuring cylinder and click the solution container.</li><li>Select Pipette and click the cell to transfer solution. Select Glass rod and click the cell to stir, then select Thermometer and click the cell to check temperature.</li><li>Select each electrode and connect it to its matching potentiostat port. Turn on the potentiostat and start the scan.</li></ol><button class="primary-small">Close</button></form></dialog>
+  <dialog id="equipmentTourWelcome" class="equipment-tour-welcome"><h2>Meet the lab equipment</h2><p>Before you begin, hover over or tap an Inventory item to see what it does. Use <b>Next</b> to continue through the available equipment. This introduction appears once.</p><div><button id="equipmentTourContinue" type="button">Continue</button><button id="equipmentTourSkip" type="button">Skip introduction</button></div></dialog>
+  <dialog id="experimentCompleteDialog" class="experiment-complete-dialog"><span class="complete-emoji" aria-hidden="true">🎉</span><h2>Electrochemical Corrosion Testing Experiment</h2><p>Completed successfully!</p><button id="completionClose" type="button">View results</button></dialog>
+  <dialog id="helpDialog"><form method="dialog"><h2>Using the virtual lab</h2><ol><li>The potentiostat and electrochemical cell are already on the bench.</li><li>Select an electrode in Inventory and drag it into its matching cell port.</li><li>Place WE, RE, and CE one at a time. Each electrode snaps only into its matching highlighted cell port.</li><li>Place the beaker and distilled water bottle. Click the bottle to fill the beaker, then drag the filled beaker into the cell to pour. The water rinses the mild steel specimen.</li><li>Place the measuring cylinder and electrolyte container. Select Measuring cylinder and click the solution container.</li><li>Transfer the measured electrolyte with the pipette. Drag the glass rod into the cell; it stirs and returns to rest. Drag the thermometer into the cell and read 25 °C.</li><li>Drag each loose, color-coded wire end to its matching potentiostat terminal. Turn on the potentiostat and start the scan.</li></ol><button class="primary-small">Close</button></form></dialog>
   <script src="script.js"></script>
 </body>
 </html>

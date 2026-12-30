@@ -1,0 +1,119 @@
+﻿
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="720" height="440"
+     viewBox="0 0 720 440">
+
+  <defs>
+    <linearGradient id="body" x2="0" y2="1">
+      <stop stop-color="#edf4f5"/>
+      <stop offset="1" stop-color="#849ba5"/>
+    </linearGradient>
+    <linearGradient id="screen" x2="0" y2="1">
+      <stop stop-color="#173642"/>
+      <stop offset="1" stop-color="#061820"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#8299a2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Instrument body -->
+  <path d="M625 35 L680 65 V365 L625 390Z"
+        fill="#29465b" stroke="#20394b" stroke-width="5"/>
+
+  <rect x="35" y="30" width="600" height="365"
+        rx="24" fill="url(#body)"
+        stroke="#344f65" stroke-width="8"/>
+
+  <!-- Display -->
+  <rect x="75" y="75" width="340" height="190"
+        rx="12" fill="#263e4d" stroke="#607d89" stroke-width="6"/>
+
+  <rect x="88" y="88" width="314" height="164"
+        rx="6" fill="url(#screen)"/>
+
+  <text x="108" y="119" fill="#8ac9c6"
+        font-size="16" font-weight="bold"
+        font-family="Arial">ELECTROCHEMICAL</text>
+
+  <text x="108" y="145" fill="#79a8b2"
+        font-size="13" font-family="Arial">
+    POTENTIOSTAT / GALVANOSTAT
+  </text>
+
+  <text x="108" y="185" fill="#b5f1d9"
+        font-size="20" font-family="Arial">POTENTIAL</text>
+
+  <text x="108" y="220" fill="#a7f5d2"
+        font-size="28" font-family="monospace">
+    -54.70 mV
+  </text>
+
+  <text x="108" y="240" fill="#8bd9c6"
+        font-size="16" font-family="monospace">
+    CURRENT 0.00 µA
+  </text>
+
+  <!-- Power -->
+  <circle cx="500" cy="90" r="11"
+          fill="#53b78c" stroke="#426e65" stroke-width="4"/>
+  <text x="520" y="96" fill="#405762"
+        font-size="15" font-weight="bold"
+        font-family="Arial">POWER</text>
+
+  <!-- Control knob -->
+  <circle cx="535" cy="170" r="48"
+          fill="#6d8791" stroke="#334c5e" stroke-width="5"/>
+  <circle cx="535" cy="170" r="36"
+          fill="url(#metal)" stroke="#dce8e9" stroke-width="4"/>
+  <path d="M535 170 L535 143"
+        stroke="#263e4e" stroke-width="8"
+        stroke-linecap="round"/>
+  <circle cx="535" cy="170" r="6" fill="#263e4e"/>
+
+  <text x="535" y="235" text-anchor="middle"
+        font-size="17" font-weight="bold"
+        font-family="Arial" fill="#344d5b">
+    CONTROL
+  </text>
+
+  <!-- Connection heading -->
+  <text x="335" y="290" text-anchor="middle"
+        font-size="17" font-weight="bold"
+        letter-spacing="2" font-family="Arial"
+        fill="#344d5b">
+    ELECTRODE CONNECTIONS
+  </text>
+
+  <!-- WE terminal -->
+  <circle cx="190" cy="340" r="27"
+          fill="#8b2633" stroke="#e4eaed" stroke-width="5"/>
+  <circle cx="190" cy="340" r="16"
+          fill="#d94b58" stroke="#6d1723" stroke-width="4"/>
+  <circle cx="190" cy="340" r="7" fill="#172d39"/>
+  <text x="190" y="385" text-anchor="middle"
+        font-size="22" font-weight="bold"
+        font-family="Arial" fill="#293f4d">WE</text>
+
+  <!-- RE terminal -->
+  <circle cx="360" cy="340" r="27"
+          fill="#234f9b" stroke="#e4eaed" stroke-width="5"/>
+  <circle cx="360" cy="340" r="16"
+          fill="#4789d4" stroke="#173b78" stroke-width="4"/>
+  <circle cx="360" cy="340" r="7" fill="#172d39"/>
+  <text x="360" y="385" text-anchor="middle"
+        font-size="22" font-weight="bold"
+        font-family="Arial" fill="#293f4d">RE</text>
+
+  <!-- CE terminal -->
+  <circle cx="530" cy="340" r="27"
+          fill="#167b50" stroke="#e4eaed" stroke-width="5"/>
+  <circle cx="530" cy="340" r="16"
+          fill="#31b77c" stroke="#12613e" stroke-width="4"/>
+  <circle cx="530" cy="340" r="7" fill="#172d39"/>
+  <text x="530" y="385" text-anchor="middle"
+        font-size="22" font-weight="bold"
+        font-family="Arial" fill="#293f4d">CE</text>
+
+</svg>
