@@ -1,0 +1,149 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="360" height="560" viewBox="0 0 360 560">
+
+  <defs>
+    <linearGradient id="bottleGlass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8bd7e9" stop-opacity=".55"/>
+      <stop offset=".18" stop-color="#ffffff" stop-opacity=".85"/>
+      <stop offset=".45" stop-color="#c8f5ff" stop-opacity=".22"/>
+      <stop offset=".82" stop-color="#ffffff" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#65bfd9" stop-opacity=".55"/>
+    </linearGradient>
+
+    <linearGradient id="bottleWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c5f8ff" stop-opacity=".85"/>
+      <stop offset=".35" stop-color="#65d6ed" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#1598c5" stop-opacity=".9"/>
+    </linearGradient>
+
+    <linearGradient id="capColor" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#087c9e"/>
+      <stop offset=".4" stop-color="#27c5e6"/>
+      <stop offset="1" stop-color="#075b7a"/>
+    </linearGradient>
+
+    <clipPath id="bottleInside">
+      <path d="M105 145 H255 V455
+               Q255 485 225 485 H135
+               Q105 485 105 455 Z"/>
+    </clipPath>
+  </defs>
+  <style>#bottleCap{transform-box:fill-box;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.75,.25,1)}</style>
+
+  <!-- Bottle body -->
+  <path d="
+    M135 75
+    H225
+    V115
+    Q225 130 245 145
+    Q265 160 265 185
+    V455
+    Q265 500 225 500
+    H135
+    Q95 500 95 455
+    V185
+    Q95 160 115 145
+    Q135 130 135 115 Z"
+    fill="url(#bottleGlass)"
+    stroke="#75b7ca"
+    stroke-width="5"/>
+
+  <!-- Water inside bottle -->
+  <g clip-path="url(#bottleInside)">
+    <rect id="distilledLiquid" x="95" y="145" width="170" height="340"
+          fill="url(#bottleWater)"/>
+
+    <path id="distilledSurface" d="M95 145 Q180 135 265 145"
+          fill="none" stroke="#42c8e9" stroke-width="4"/>
+
+    <path id="distilledHighlight" d="M100 151 Q180 143 260 151"
+          fill="none" stroke="#e8ffff" stroke-width="2"/>
+  </g>
+
+  <!-- Bottle reflections -->
+  <path d="M112 185 V440 Q112 472 135 482"
+        fill="none" stroke="white" stroke-width="10"
+        stroke-linecap="round" opacity=".8"/>
+
+  <path d="M130 180 V450"
+        stroke="white" stroke-width="3" opacity=".65"/>
+
+  <path d="M247 180 V445"
+        stroke="#ffffff" stroke-width="7"
+        stroke-linecap="round" opacity=".65"/>
+
+  <!-- Neck -->
+  <rect x="135" y="72" width="90" height="65"
+        rx="7" fill="url(#bottleGlass)"
+        stroke="#75b7ca" stroke-width="4"/>
+
+  <!-- Bottle opening -->
+  <rect x="133" y="65" width="94" height="15"
+        rx="4" fill="#bdeaf5"
+        stroke="#6caabd" stroke-width="3"/>
+
+  <!-- Cap: separate element for JavaScript animation -->
+  <g id="bottleCap">
+    <rect x="127" y="18" width="106" height="48"
+          rx="9" fill="url(#capColor)"
+          stroke="#075b7a" stroke-width="4"/>
+
+    <path d="M134 28 H226"
+          stroke="#a5f4ff" stroke-width="3" opacity=".7"/>
+
+    <g stroke="#075b7a" stroke-width="2">
+      <path d="M135 56 H225"/>
+      <path d="M140 62 H220"/>
+    </g>
+
+    <rect x="139" y="23" width="10" height="35"
+          rx="4" fill="#ffffff" opacity=".22"/>
+  </g>
+
+  <!-- Label -->
+  <rect x="119" y="305" width="122" height="92"
+        rx="9" fill="#eafaff" fill-opacity=".9"
+        stroke="#7bbacb" stroke-width="2"/>
+
+  <text x="180" y="338"
+        text-anchor="middle"
+        font-family="Arial"
+        font-size="15"
+        font-weight="bold"
+        fill="#087c9e">
+    DISTILLED
+  </text>
+
+  <text x="180" y="359"
+        text-anchor="middle"
+        font-family="Arial"
+        font-size="15"
+        font-weight="bold"
+        fill="#087c9e">
+    WATER
+  </text>
+
+  <text x="180" y="380"
+        text-anchor="middle"
+        font-family="Arial"
+        font-size="11"
+        fill="#45677b">
+    H₂O
+  </text>
+
+  <!-- Bottle bottom -->
+  <path d="M105 475 Q180 490 255 475"
+        fill="none" stroke="#ffffff"
+        stroke-width="4" opacity=".7"/>
+
+  <text x="180" y="535"
+        text-anchor="middle"
+        font-family="Arial"
+        font-size="16"
+        font-weight="bold"
+        fill="#45677b">
+    DISTILLED WATER
+  </text>
+
+</svg>

@@ -82,8 +82,10 @@
     placed: { potentiostat: true, cell: true, holder: true, working: false, reference: false, counter: false },
     supportPlaced: {}, connections: { WE: false, RE: false, CE: false },
     electrolyte: false, rinseWater: false, rinsePouring: false, rinseToCell: false, rinseInCell: false, specimenRinsed: false, rinsing: false, workingDetached: false,
-    solutionMeasured: false, pipetteInCell: false, stirred: false, rodInCell: false, temperatureChecked: false, thermometerInCell: false,
-    powered: false, wiringStarted: false, simulation: 'idle', seconds: 0, timer: null, stirMotion: false, stirTimer: null, rinseTimer: null, transferTimer: null,
+    bottleOpen: false, waterBottleUsed: false, waterBottleMl: 1000, naclSourceMl: 100, cylinderNaclMl: 0, cylinderWaterMl: 0, beakerMl: 0, cellWaterMl: 0, waterFrame: 0, waterLastFrame: 0,
+    waterAtBeaker: false, waterAtCell: false, beakerAtCell: false, pourSource: null,
+    solutionMeasured: false, pipetteInCell: false, pipetteLoaded: false, pipetteAtCylinder: false, pipetteDispensing: false, pipetteMl: 0, stirred: false, rodInCell: false, rodInBeaker: false, temperatureChecked: false, thermometerInCell: false, temperatureReading: false, temperatureValue: 20, temperatureStart: 0, temperatureFrame: 0,
+    powered: false, wiringStarted: false, simulation: 'idle', seconds: 0, timer: null, stirMotion: false, stirTimer: null, beakerStirEnergy: 0, beakerStirPhase: 0, beakerStirFrame: 0, rinseTimer: null, transferTimer: null,
     ecorr: null, icorr: null, rate: null, current: null, potential: null, points: []
   };
   let chartSize = { width: 300, height: 72 };
@@ -108,7 +110,7 @@
       toast(connected === 3 ? 'All three electrode wires are connected.' : `Drag the ${wireColorNames[next?.[0]]} ${next?.[1]} wire from its cell electrode node to the matching ${wireColorNames[next?.[0]]} potentiostat port.`);
     }
     else if (supportIds[key] && state.supportPlaced[key]) {
-      const next = { water: 'Click the distilled water bottle to fill the beaker.', beaker: 'Drag the beaker containing water into the cell to pour.', cylinder: 'Click the electrolyte container to measure a volume.', pipette: 'Drag the pipette into the cell to transfer measured electrolyte.', rod: 'Drag the glass rod into the cell to stir.', thermometer: 'Drag the thermometer into the marked cell position.' };
+      const next = { water: 'Open the bottle cap; it will be set on the bench. Then drag the bottle to the beaker to fill it with water.', beaker: 'Drag the beaker containing water into the cell to pour.', cylinder: 'Drag the NaCl container over the cylinder; stop at 50 mL.', pipette: state.pipetteLoaded?'Drag the filled pipette into the cell to release the NaCl solution.':'Drag the empty pipette into the measuring cylinder to draw up NaCl.', rod: state.beakerMl>0&&!state.beakerAtCell?'Drag the glass rod into the beaker, then move it in a circular path to stir the water.':'Drag the glass rod into the cell to stir.', thermometer: 'Drag the thermometer into the cell and wait five seconds for the temperature reading.' };
       toast(next[key] || `${name} selected.`);
     } else toast(`${name} selected. Click its valid highlighted placement location.`);
   }
@@ -135,6 +137,7 @@
       if (zone !== 'supportZone') { invalid('Place supporting equipment in the marked support area.'); return; }
       if (!electrodeKeys.every(key => state.placed[key])) { invalid('Place all three electrodes before arranging the solution preparation equipment.'); return; }
       if (state.supportPlaced[item]) { invalid(`${labels[item][0]} is already placed.`); return; }
+      if (item === 'rod' && state.supportPlaced.beaker) { state.supportPlaced.rod = true; state.selectedItem = null; paint(); toast('Glass rod placed. Drag it into the beaker water to stir.'); return; }
       const nextSupport = ['beaker','water','cylinder','electrolyte','pipette','rod','thermometer'].find(key => !state.supportPlaced[key]);
       if (item !== nextSupport) { invalid(`Place the ${labels[nextSupport][0].toLowerCase()} next.`); return; }
       state.supportPlaced[item] = true; state.selectedItem = null; paint(); toast(`${labels[item][0]} placed.`, 'success'); return;
@@ -144,10 +147,10 @@
   function useSupportTool(item, zone) {
     if (!state.supportPlaced[item]) return false;
     const actions = [
-      { done: state.rinseWater || state.rinseInCell || state.rinsing || state.specimenRinsed, item: 'water', zone: 'beakerZone', instruction: 'Click the distilled water bottle to fill the beaker.' },
+      { done: state.rinseWater || state.rinseInCell || state.rinsing || state.specimenRinsed, item: 'water', zone: 'beakerZone', instruction: 'Open the bottle cap, set it on the bench, then drag the bottle to the beaker to fill it with water.' },
       { done: state.specimenRinsed, item: 'working', zone: 'beakerZone', instruction: 'Select the Working Electrode and drag it over the beaker for rinsing.' },
-      { done: state.solutionMeasured, item: 'cylinder', zone: 'solutionZone', instruction: 'Select Measuring cylinder and click the electrolyte container.' },
-      { done: state.electrolyte, item: 'pipette', zone: 'cellZone', instruction: 'Drag the pipette from its rest position into the cell to transfer the measured solution.' },
+      { done: state.solutionMeasured, item: 'cylinder', zone: 'solutionZone', instruction: 'Pour at least 50 mL of 3.5% NaCl into the measuring cylinder.' },
+      { done: state.electrolyte, item: 'pipette', zone: 'cellZone', instruction: state.pipetteLoaded?'Drag the filled pipette into the cell to release the measured NaCl solution.':'Drag the empty pipette into the measuring cylinder to draw up NaCl.' },
       { done: state.stirred, item: 'rod', zone: 'cellZone', instruction: 'Select and drag the Glass rod into the electrolyte.' },
       { done: state.temperatureChecked, item: 'thermometer', zone: 'cellZone', instruction: 'Select and drag the Thermometer into the marked cell position.' }
     ];
@@ -156,27 +159,19 @@
     if (item !== nextAction.item || zone !== nextAction.zone) { invalid(`Complete this step first: ${nextAction.instruction}`); return true; }
     if ((zone === 'cellZone' || zone === 'specimenZone') && !state.placed.cell) { invalid('Place the electrochemical cell first.'); return true; }
     const finish = (message, nextItem = null) => { state.selectedItem = nextItem; paint(); toast(message, 'success'); };
-    if (item === 'water' && zone === 'beakerZone') {
-      if (!state.supportPlaced.beaker) { invalid('Place the beaker first, then select distilled water and click the beaker.'); return true; }
-      if (state.rinsePouring || state.rinseWater || state.rinseInCell || state.rinsing) return true;
-      state.rinsePouring = true; state.rinseToCell = false; paint(); toast('Pouring distilled water into the beaker.');
-      clearTimeout(state.rinseTimer); state.rinseTimer = setTimeout(() => {
-        state.rinsePouring = false; state.rinseWater = true; state.rinseToCell = false; state.selectedItem = null; state.selectedElectrode = null; paint();
-        toast('Beaker filled. Drag the beaker into the cell to pour the rinse water.', 'success');
-      }, 1100);
-      return true;
-    }
+    if (item === 'water' && zone === 'beakerZone') { invalid('Open the bottle cap, set it on the bench, then drag the bottle over the beaker to pour.'); return true; }
     if (item === 'beaker' && zone === 'specimenZone') {
       if (!state.rinseWater) { invalid('First select Distilled water and click the beaker to prepare rinse water.'); return true; }
       invalid('Select the Working Electrode and drag it over the beaker to rinse it.'); return true;
     }
     if (item === 'cylinder' && zone === 'solutionZone') {
       if (!state.supportPlaced.electrolyte) { invalid('Place the electrolyte container first.'); return true; }
-      state.solutionMeasured = true; finish('Electrolyte measured in the cylinder. Select Pipette and click the cell to transfer it.'); return true;
+      if (state.cylinderNaclMl < 50) { invalid('Pour at least 50 mL of 3.5% NaCl into the measuring cylinder first.'); return true; }
+      state.solutionMeasured = true; finish('Electrolyte measured. Drag the empty Pipette into the cylinder to draw up NaCl.'); return true;
     }
     if (item === 'pipette' && zone === 'cellZone') {
       if (!state.solutionMeasured) { invalid('Measure the electrolyte first: select Measuring cylinder, then click the electrolyte container.'); return true; }
-      invalid('Drag the pipette from its rest position into the cell to transfer the measured solution.'); return true;
+      invalid(state.pipetteLoaded?'Drag the filled pipette into the cell to release the NaCl solution.':'Drag the empty pipette into the measuring cylinder to draw up the NaCl solution.'); return true;
     }
     if (item === 'rod' && zone === 'cellZone') {
       if (!state.electrolyte) { invalid('Transfer electrolyte into the cell with the pipette before stirring.'); return true; }
@@ -217,19 +212,19 @@
     if (!state.supportPlaced.beaker) return 'Place the beaker in the support area.';
     if (!state.supportPlaced.water) return 'Place the distilled water bottle in the support area.';
     if (state.rinsePouring && !state.rinseToCell) return 'Distilled water is filling the beaker.';
-    if (!state.rinseWater && !state.specimenRinsed) return 'Click the distilled water bottle to fill the beaker.';
+    if (!state.rinseWater && !state.specimenRinsed) return 'Open the bottle cap, set it on the bench, then drag the bottle to the beaker to fill it with water.';
     if (state.rinseWater && !state.specimenRinsed) return 'Drag the filled beaker into the cell to pour the rinse water.';
     if (state.rinsing) return 'Rinse water is washing the mild steel specimen in the cell.';
     if (!state.specimenRinsed) return 'Wait for the mild steel specimen rinse to finish.';
     if (!state.supportPlaced.cylinder) return 'Place the measuring cylinder in the support area.';
     if (!state.supportPlaced.electrolyte) return 'Place the 3.5% NaCl bottle in the support area.';
-    if (!state.solutionMeasured) return 'Select Measuring cylinder, then click the electrolyte container.';
+    if (!state.solutionMeasured) return `Pour 50 mL of 3.5% NaCl into the measuring cylinder (${Math.floor(state.cylinderNaclMl)} mL added).`;
     if (!state.supportPlaced.pipette) return 'Place the pipette in the support area.';
-    if (!state.electrolyte) return 'Select and drag the Pipette into the cell to transfer the measured solution.';
+    if (!state.electrolyte) return state.pipetteLoaded?'Drag the filled pipette into the cell to release the NaCl solution.':'Drag the empty pipette into the measuring cylinder to draw up the NaCl solution.';
     if (!state.supportPlaced.rod) return 'Place the stirring rod in the support area.';
     if (!state.stirred) return 'Select and drag the Glass Rod into the electrolyte; it will return after stirring.';
     if (!state.supportPlaced.thermometer) return 'Place the thermometer in the support area.';
-    if (!state.temperatureChecked) return 'Select and drag the Thermometer into the marked cell position.';
+    if (!state.temperatureChecked) return state.temperatureReading?`Temperature reading: ${state.temperatureValue.toFixed(1)} °C. Keep the thermometer in the cell.`:'Select and drag the Thermometer into the cell; wait five seconds for its reading.';
     if (!Object.values(state.connections).every(Boolean)) return 'Drag each free wire end to its matching potentiostat terminal.';
     if (!state.powered) return 'Turn on the potentiostat.';
     return 'Setup ready. Start the scan.';
@@ -314,6 +309,9 @@
       : { title: 'Polarization measurement', instruction: 'The polarization scan is running. Observe the live potential and current response.', target: null };
     if (state.rinsePouring && !state.rinseToCell) return { title: 'Filling the beaker', instruction: 'Distilled water is pouring from the bottle into the beaker.', target: null };
     if (state.rinsePouring && state.rinseToCell) return { title: 'Pouring rinse water', instruction: 'Rinse water is flowing from the beaker into the electrochemical cell.', target: null };
+    if (state.pourSource==='nacl') return { title: 'Measuring NaCl solution', instruction: `3.5% NaCl is flowing into the cylinder (${Math.floor(state.cylinderNaclMl)} mL).`, target: null };
+    if (state.pourSource==='waterToCylinder') return { title: 'Adding distilled water', instruction: `Distilled water is flowing into the cylinder (${Math.floor(state.cylinderNaclMl+state.cylinderWaterMl)} mL total).`, target: null };
+    if (state.temperatureReading) return { title: 'Measuring cell temperature', instruction: `Hold the thermometer in the cell while the reading rises: ${state.temperatureValue.toFixed(1)} °C.`, target: null };
     if (state.rinsing) return { title: 'Rinsing mild steel', instruction: 'Rinse water is washing the mild steel working electrode in the cell.', target: null };
     const nextElectrode = electrodeKeys.find(key => !state.placed[key]);
     if (nextElectrode) {
@@ -328,18 +326,18 @@
     const doAction = (item, title, instruction, target) => ({ title, instruction, target });
     if (!state.supportPlaced.beaker) return placeSupport('beaker');
     if (!state.supportPlaced.water) return placeSupport('water');
-    if (!state.rinseWater && !state.specimenRinsed) return doAction('water','Fill the beaker','Click the distilled water bottle on the bench to fill the beaker.','[data-support="water"]');
+    if (!state.rinseWater && !state.specimenRinsed) return doAction('water','Fill the beaker','Open the bottle cap, set it on the bench, then drag the bottle to the beaker to fill it with water.','[data-support="water"]');
     if (state.rinseWater && !state.specimenRinsed) return doAction('beaker','Pour rinse water into the cell','Drag the filled beaker into the electrochemical cell.','[data-support="beaker"]');
     if (!state.specimenRinsed) return doAction('working','Rinse the steel specimen','Drag the working electrode in the cell over the beaker to rinse it.','[data-component="working"]');
     if (!state.supportPlaced.cylinder) return placeSupport('cylinder');
     if (!state.supportPlaced.electrolyte) return placeSupport('electrolyte');
-    if (!state.solutionMeasured) return doAction('cylinder','Measure electrolyte','Click the measuring cylinder on the bench to measure the solution.','[data-support="cylinder"]');
+    if (!state.solutionMeasured) return doAction('cylinder','Measure electrolyte',`Drag the 3.5% NaCl container over the measuring cylinder (${Math.floor(state.cylinderNaclMl)} mL added; 50 mL required).`,'[data-support="electrolyte"]');
     if (!state.supportPlaced.pipette) return placeSupport('pipette');
-    if (!state.electrolyte) return doAction('pipette','Transfer electrolyte','Drag the pipette on the bench into the cell to transfer the measured solution.','[data-support="pipette"]');
+    if (!state.electrolyte) return state.pipetteLoaded?doAction('pipette','Transfer electrolyte','Drag the filled pipette into the cell to release the measured NaCl solution.','[data-support="pipette"]'):doAction('pipette','Fill the pipette','Drag the empty pipette into the measuring cylinder to draw up the measured NaCl solution.','[data-support="pipette"]');
     if (!state.supportPlaced.rod) return placeSupport('rod');
     if (!state.stirred) return doAction('rod','Stir the solution','Drag the glass rod on the bench into the electrolyte.','[data-support="rod"]');
     if (!state.supportPlaced.thermometer) return placeSupport('thermometer');
-    if (!state.temperatureChecked) return doAction('thermometer','Check solution temperature','Drag the thermometer on the bench into the marked position inside the cell.','[data-support="thermometer"]');
+    if (!state.temperatureChecked) return doAction('thermometer','Check solution temperature',state.temperatureReading?`Keep the thermometer in the cell while the reading rises to 25 °C (${state.temperatureValue.toFixed(1)} °C).`:'Drag the thermometer from the bench into the cell and leave it there for five seconds.','[data-support="thermometer"]');
     const connection = Object.entries(terminalFor).find(([key,port]) => !state.connections[port]);
     if (connection) {
       const [key,port] = connection;
@@ -350,6 +348,31 @@
     return { title: 'Preparation complete', instruction: 'All required steps are done. Click Start to begin the scan.', target: '#startBtn' };
   }
   let guideTarget = null, lastVoiceInstruction = '', currentVoiceStep = null, speechRequestId = 0;
+  let guideHistory = [], guideHistoryIndex = -1, latestGuideTitle = null;
+  function snapshotGuideState() {
+    return {
+      ...state,
+      placed: { ...state.placed }, supportPlaced: { ...state.supportPlaced },
+      connections: { ...state.connections }, points: state.points.map(point => ({ ...point })),
+      timer: null, stirTimer: null, rinseTimer: null, transferTimer: null,
+      waterFrame: 0, temperatureFrame: 0, beakerStirFrame: 0
+    };
+  }
+  function rewindToGuideStep(index) {
+    const entry=guideHistory[index];if(!entry?.snapshot||state.simulation!=='idle')return;
+    clearInterval(state.timer);clearTimeout(state.stirTimer);clearTimeout(state.rinseTimer);clearTimeout(state.transferTimer);
+    cancelAnimationFrame(state.waterFrame);cancelAnimationFrame(state.temperatureFrame);cancelAnimationFrame(state.beakerStirFrame);
+    if(wireDrag?.handle)wireDrag.handle.style.pointerEvents='';wireDrag=null;equipmentDrag=null;
+    $('#wirePreview').classList.remove('visible');
+    Object.assign(state,entry.snapshot,{timer:null,stirTimer:null,rinseTimer:null,transferTimer:null,waterFrame:0,temperatureFrame:0,beakerStirFrame:0});
+    guideHistory=guideHistory.slice(0,index+1);guideHistoryIndex=index;latestGuideTitle=entry.title;lastVoiceInstruction='';
+    paint();
+    if(state.pourSource){state.waterLastFrame=0;state.waterFrame=requestAnimationFrame(pourFrame);}
+    if(state.temperatureReading){state.temperatureStart=performance.now();state.temperatureValue=20;state.temperatureFrame=requestAnimationFrame(thermometerFrame);}
+    if(state.rinsing)state.rinseTimer=setTimeout(finishRinse,1700);
+    if(state.beakerStirEnergy>.018)state.beakerStirFrame=requestAnimationFrame(settleBeakerStir);
+    toast(`Returned to: ${entry.title}.`,'success');
+  }
   function instructionText(text, language) {
     if (language === 'en') return text;
     if (language === 'hi') {
@@ -422,7 +445,9 @@
   let cachedSpeechVoices = [];
   if ('speechSynthesis' in window) {
     cachedSpeechVoices = window.speechSynthesis.getVoices();
-    window.speechSynthesis.addEventListener?.('voiceschanged', () => { cachedSpeechVoices = window.speechSynthesis.getVoices(); });
+    const refreshSpeechVoices = () => { cachedSpeechVoices = window.speechSynthesis.getVoices(); };
+    if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', refreshSpeechVoices);
+    else window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
   }
   function readInstruction() {
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { $('#voiceStatus').textContent = 'Speech playback is unavailable in this browser.'; return; }
@@ -447,11 +472,26 @@
     utterance.onresume = () => { if (request === speechRequestId) $('#voiceStatus').textContent = `Speaking${voiceNote}`; };
     utterance.onend = () => { if (request === speechRequestId) $('#voiceStatus').textContent = 'Stopped'; };
     utterance.onerror = event => { if (request === speechRequestId && !['canceled','interrupted'].includes(event.error)) $('#voiceStatus').textContent = event.error === 'not-allowed' ? 'Speech was blocked by the browser. Press Play / Resume to allow it.' : 'Speech playback could not start. Check that browser speech is available.'; };
-    $('#voiceStatus').textContent = `Speaking${voiceNote}`;
-    synth.speak(utterance);
+    $('#voiceStatus').textContent = `Preparing speech${voiceNote}`;
+    synth.cancel();
+    window.setTimeout(() => {
+      if (request !== speechRequestId) return;
+      try { synth.speak(utterance); }
+      catch { $('#voiceStatus').textContent = 'Speech playback could not start. Check that browser speech is available.'; }
+    }, 100);
   }
   function updateInstructor() {
-    const step = getInstructorStep();
+    const liveStep = getInstructorStep();
+    if (liveStep.title !== latestGuideTitle) {
+      if (guideHistory[guideHistory.length - 1]?.title !== liveStep.title) guideHistory.push({ ...liveStep, snapshot: snapshotGuideState() });
+      else guideHistory[guideHistory.length - 1] = { ...liveStep, snapshot: snapshotGuideState() };
+      latestGuideTitle = liveStep.title;
+      guideHistoryIndex = guideHistory.length - 1;
+    } else if (guideHistoryIndex === guideHistory.length - 1 && guideHistoryIndex >= 0) {
+      guideHistory[guideHistoryIndex] = { ...liveStep, snapshot: guideHistory[guideHistoryIndex].snapshot };
+    }
+    const step = guideHistory[guideHistoryIndex] || liveStep;
+    $('#previousStepBtn').disabled = guideHistoryIndex <= 0 || state.simulation !== 'idle';
     currentVoiceStep = step;
     const language = $('#voiceLanguage').value;
     $('#guideTitle').textContent = instructionText(step.title, language);
@@ -519,14 +559,23 @@
   }
   $('#assetCell').addEventListener('load', syncImportedCell);
   $('#assetPotentiostat').addEventListener('load', syncImportedPotentiostat);
+  ['assetCylinder','assetNacl','assetWater','assetBeaker','assetPipette','assetThermometer'].forEach(id=>document.getElementById(id).addEventListener('load',paint));
   function supportEquipmentConsumed(key) {
-    if (key === 'beaker' || key === 'water') return state.specimenRinsed;
-    if (key === 'cylinder') return state.electrolyte;
-    if (key === 'electrolyte') return state.solutionMeasured;
+    if (key === 'beaker') return state.specimenRinsed;
+    if (key === 'water') return state.waterBottleUsed;
+    if (key === 'cylinder') return state.pipetteLoaded || state.electrolyte;
+    if (key === 'electrolyte') return state.solutionMeasured && state.pourSource !== 'nacl';
     if (key === 'pipette') return state.electrolyte && !state.pipetteInCell;
-    if (key === 'rod') return state.stirred && !state.rodInCell;
+    if (key === 'rod') return state.stirred && !state.rodInCell && !state.rodInBeaker;
     if (key === 'thermometer') return state.temperatureChecked;
     return false;
+  }
+  function embeddedSvg(id) { return document.getElementById(id)?.contentDocument; }
+  function setAssetPath(assetId, elementId, d, visible) {
+    const element=embeddedSvg(assetId)?.getElementById(elementId);
+    if(!element)return;
+    element.setAttribute('d',d);
+    if(visible!==undefined)element.setAttribute('opacity',visible?'1':'0');
   }
   function paint() {
     syncImportedCell();
@@ -546,30 +595,99 @@
     $('.inventory-count').textContent = `${document.querySelectorAll('#inventoryList .inventory-item:not([hidden])').length} ITEMS · AVAILABLE`;
     for(const [id,key] of [['potentiostat','potentiostat'],['cell','cell'],['holder','holder'],['working','working'],['reference','reference'],['counter','counter']]){$(`#${id}`).style.display=state.placed[key]?'':'none';}
     $('#supportEquipment').querySelectorAll('[data-support]').forEach(el=>el.style.display=state.supportPlaced[el.dataset.support]&&!supportEquipmentConsumed(el.dataset.support)?'':'none');
+    if(!equipmentDrag||equipmentDrag.kind!=='water')setSupportPosition('water',state.pourSource==='water'?supportDragPositions.water.beaker:state.pourSource==='waterToCylinder'?supportDragPositions.water.cylinder:supportDragPositions.water.rest);
+    if(!equipmentDrag||equipmentDrag.kind!=='electrolyte')setSupportPosition('electrolyte',state.pourSource==='nacl'?supportDragPositions.electrolyte.cylinder:supportDragPositions.electrolyte.rest);
+    if(!equipmentDrag||equipmentDrag.kind!=='beaker')setSupportPosition('beaker',state.pourSource==='beaker'?supportDragPositions.beaker.cell:state.beakerAtCell?supportDragPositions.beaker.cell:supportDragPositions.beaker.rest);
     $('#supportAnchor').classList.toggle('active',Boolean(state.selectedItem&&supportIds[state.selectedItem]&&!(state.selectedItem==='electrolyte'&&state.supportPlaced.electrolyte)));
-    $('#electrolyteLiquid').setAttribute('opacity',state.electrolyte?'.92':state.rinseInCell?'.62':'0');$('#liquidSurface').setAttribute('opacity',state.electrolyte||state.rinseInCell?'1':'0');$('#solutionText').textContent=state.rinseInCell&&!state.electrolyte?'RINSE WATER':'ELECTROLYTE';$('#solutionText').setAttribute('opacity',state.electrolyte||state.rinseInCell?'1':'0');
+    const cellHasRinseWater=state.rinseInCell||state.pourSource==='beaker';
+    $('#electrolyteLiquid').setAttribute('opacity',state.electrolyte?'.92':cellHasRinseWater?'.78':'0');$('#liquidSurface').setAttribute('opacity',state.electrolyte||cellHasRinseWater?'1':'0');$('#solutionText').textContent=cellHasRinseWater&&!state.electrolyte?'RINSE WATER':'ELECTROLYTE';$('#solutionText').setAttribute('opacity',state.electrolyte||cellHasRinseWater?'1':'0');
     $('#cell').classList.toggle('scan-active',state.simulation==='running');$('#cell').classList.toggle('stirred',state.stirred);$('#working').classList.toggle('scan-active',state.simulation==='running');$('#working').classList.toggle('specimen-rinsed',state.specimenRinsed);
     $('#working').classList.toggle('detached',state.workingDetached);
-    $('#supportEquipment').querySelector('[data-support="beaker"] path:nth-child(2)').setAttribute('fill-opacity',state.rinseWater?'.86':'0');
-    $('#supportEquipment').querySelector('[data-support="cylinder"] path:nth-child(2)').setAttribute('fill-opacity',state.solutionMeasured?'.9':'0');
-    if (!equipmentDrag || equipmentDrag.kind !== 'pipette') setSupportPosition('pipette',state.pipetteInCell?supportDragPositions.pipette.cell:supportDragPositions.pipette.rest);
-    if (!equipmentDrag || equipmentDrag.kind !== 'rod') setSupportPosition('rod',state.rodInCell?supportDragPositions.rod.cell:supportDragPositions.rod.rest);
+    const beakerPct=Math.max(0,Math.min(1,state.beakerMl/500)), bottlePct=Math.max(0,Math.min(1,state.waterBottleMl/1000)), cellPct=Math.max(0,Math.min(1,state.cellWaterMl/2000));
+    const by=260-208*beakerPct, wave=7*state.beakerStirEnergy, phase=state.beakerStirPhase;
+    const beakerTop=`M58 ${by} Q76 ${by-Math.sin(phase)*wave} 94 ${by} T130 ${by+Math.sin(phase+Math.PI)*wave} T166 ${by-Math.sin(phase+Math.PI/2)*wave} T203 ${by}`;
+    setAssetPath('assetBeaker','beakerLiquid',`${beakerTop} L203 275 H58 Z`,beakerPct>0);
+    setAssetPath('assetBeaker','beakerSurface',beakerTop,beakerPct>0);
+    const bottleTop=485-340*bottlePct;
+    const bottleLiquid=embeddedSvg('assetWater')?.getElementById('distilledLiquid');
+    if(bottleLiquid){bottleLiquid.setAttribute('y',String(bottleTop));bottleLiquid.setAttribute('height',String(485-bottleTop));}
+    setAssetPath('assetWater','distilledSurface',`M95 ${bottleTop} Q180 ${bottleTop-10} 265 ${bottleTop}`,bottlePct>0);
+    setAssetPath('assetWater','distilledHighlight',`M100 ${bottleTop+6} Q180 ${bottleTop-3} 260 ${bottleTop+6}`,bottlePct>0);
+    const naclPct=Math.max(0,Math.min(1,state.naclSourceMl/100)), naclTop=265-190*naclPct;
+    const naclLiquid=embeddedSvg('assetNacl')?.getElementById('naclLiquid');
+    if(naclLiquid){naclLiquid.setAttribute('y',String(naclTop));naclLiquid.setAttribute('height',String(265-naclTop));}
+    setAssetPath('assetNacl','naclSurface',`M55 ${naclTop} Q150 ${naclTop-10} 245 ${naclTop}`,naclPct>0);
+    setAssetPath('assetNacl','naclHighlight',`M60 ${naclTop+6} Q150 ${naclTop-3} 240 ${naclTop+6}`,naclPct>0);
+    const cylinderTotal=state.cylinderNaclMl+state.cylinderWaterMl,cylinderPct=Math.max(0,Math.min(1,cylinderTotal/100)),cylinderTop=656-564*cylinderPct;
+    const cylinderDoc=embeddedSvg('assetCylinder'),cylinderLiquid=cylinderDoc?.getElementById('cylinderLiquid');
+    const cylinderPouring=state.pourSource==='nacl'||state.pourSource==='waterToCylinder';
+    const cylinderWave=cylinderPouring?7*Math.sin(performance.now()/120):0;
+    if(cylinderLiquid){cylinderLiquid.setAttribute('y',String(cylinderTop));cylinderLiquid.setAttribute('height',String(564*cylinderPct));cylinderLiquid.setAttribute('opacity',cylinderPct>0?'1':'0');}
+    setAssetPath('assetCylinder','cylinderSurface',`M91 ${cylinderTop}Q150 ${cylinderTop-4+cylinderWave} 210 ${cylinderTop}T329 ${cylinderTop}`,cylinderPct>0);
+    setAssetPath('assetCylinder','cylinderHighlight',`M99 ${cylinderTop+5}Q155 ${cylinderTop+1+cylinderWave} 210 ${cylinderTop+5}T321 ${cylinderTop+5}`,cylinderPct>0);
+    const mix=embeddedSvg('assetCylinder')?.getElementById('water');
+    if(mix){const saline=cylinderTotal?state.cylinderNaclMl/cylinderTotal:0;const color=`rgb(${Math.round(69+12*saline)},${Math.round(200+1*saline)},${Math.round(242-47*saline)})`;mix.querySelectorAll('stop').forEach(stop=>stop.setAttribute('stop-color',color));}
+    const thermometerColumn=embeddedSvg('assetThermometer')?.getElementById('thermometerColumn');
+    if(thermometerColumn){const top=315-2.75*state.temperatureValue;thermometerColumn.setAttribute('y',String(top));thermometerColumn.setAttribute('height',String(312-top));}
+    const cellLiquidY=415-210*cellPct,cellWave=state.pourSource==='beaker'?2.4*Math.sin(performance.now()/145):state.stirMotion?2*Math.sin(performance.now()/185):0;
+    $('#electrolyteLiquid').setAttribute('y',String(cellLiquidY));$('#electrolyteLiquid').setAttribute('height',String(210*cellPct));
+    $('#liquidSurface').setAttribute('d',`M391 ${cellLiquidY}Q415 ${cellLiquidY-4+cellWave} 440 ${cellLiquidY}T490 ${cellLiquidY}T540 ${cellLiquidY}T590 ${cellLiquidY}T610 ${cellLiquidY}`);$('#liquidSurface').removeAttribute('transform');
+    $('#electrolyteLiquid').classList.toggle('stirring',state.stirMotion);$('#liquidSurface').classList.toggle('stirring',state.stirMotion);
+    state.rinseWater=state.beakerMl>0; state.rinseInCell=state.cellWaterMl>0;
+    const cap=embeddedSvg('assetWater')?.getElementById('bottleCap'),detachedCap=$('#detachedBottleCap');
+    if(cap&&state.bottleOpen&&!state.waterBottleUsed){
+      cap.style.opacity='0';cap.style.transform='none';
+      if(!detachedCap.firstElementChild){const clone=document.importNode(cap,true);clone.removeAttribute('id');clone.style.opacity='1';clone.style.transform='none';clone.style.transition='none';clone.querySelector('rect')?.setAttribute('fill','url(#detachedCapColor)');detachedCap.appendChild(clone);}
+      detachedCap.setAttribute('transform',`translate(${supportDragPositions.water.rest[0]+70} ${supportDragPositions.water.rest[1]+140}) scale(.2722)`);detachedCap.setAttribute('display','');
+    }else{if(cap){cap.style.opacity='';cap.style.transform='none';}detachedCap.setAttribute('display','none');}
+    $('#supportEquipment').querySelector('[data-support="water"]').classList.toggle('pouring',state.pourSource==='water'||state.pourSource==='waterToCylinder');
+    $('#supportEquipment').querySelector('[data-support="beaker"]').classList.toggle('pouring',state.pourSource==='beaker');
+    $('#supportEquipment').querySelector('[data-support="electrolyte"]').classList.toggle('pouring',state.pourSource==='nacl');
+    if (!equipmentDrag || equipmentDrag.kind !== 'pipette') setSupportPosition('pipette',state.pipetteInCell?supportDragPositions.pipette.cell:state.pipetteAtCylinder?supportDragPositions.pipette.cylinder:supportDragPositions.pipette.rest);
+    const pipetteDoc=embeddedSvg('assetPipette'),pipetteLiquid=pipetteDoc?.querySelector('#pipetteInside rect'),pipetteHighlight=pipetteDoc?.querySelector('#pipetteInside path');
+    if(pipetteLiquid){const fillRatio=state.pipetteLoaded?Math.max(.12,Math.min(1,state.pipetteMl/50)):0;pipetteLiquid.setAttribute('x',String(310-195*fillRatio));pipetteLiquid.setAttribute('width',String(195*fillRatio));pipetteLiquid.setAttribute('opacity',fillRatio?'.9':'0');if(state.pipetteLoaded)pipetteDoc.querySelectorAll('#liquid stop').forEach((stop,index)=>stop.setAttribute('stop-color',index?'#258f89':'#8be2da'));}
+    if(pipetteHighlight)pipetteHighlight.setAttribute('opacity',state.pipetteLoaded?'.9':'0');
+    const pipetteStream=$('#pipetteStream'),pipetteStreamHighlight=$('#pipetteStreamHighlight');
+    $('#pipetteTransferVisual').setAttribute('display',state.pipetteDispensing?'':'none');
+    if(state.pipetteDispensing){const p=supportDragPositions.pipette.cell,start=[p[0]+126,p[1]+28],end=[450,365],dx=end[0]-start[0],dy=end[1]-start[1],d=`M${start[0]} ${start[1]} C${start[0]+dx*.2} ${start[1]+dy*.35} ${end[0]-dx*.15} ${end[1]-dy*.3} ${end[0]} ${end[1]}`;pipetteStream.setAttribute('d',d);pipetteStreamHighlight.setAttribute('d',d);}
+    if (!equipmentDrag || !['rod','rod-beaker'].includes(equipmentDrag.kind)) setSupportPosition('rod',state.rodInCell?rodCellPosition():state.rodInBeaker?supportDragPositions.rod.beaker:supportDragPositions.rod.rest);
     $('#rodStir').classList.toggle('stirring',state.stirMotion);
+    $('#supportEquipment [data-support="rod"] text').style.display=state.rodInBeaker||state.rodInCell?'none':'';
+    $('#beakerStirEffects').style.opacity=String(Math.min(1,state.beakerStirEnergy));
+    $('#beakerStirEffects').classList.toggle('active',state.beakerStirEnergy>.025);
     if (!equipmentDrag || equipmentDrag.kind !== 'thermometer') setSupportPosition('thermometer',state.thermometerInCell?supportDragPositions.thermometer.cell:supportDragPositions.thermometer.rest);
-    $('#supportEquipment').querySelector('[data-support="thermometer"] text').textContent=state.temperatureChecked?'25 °C':'TEMP';
-    $('#rinsingVisual').setAttribute('display',state.rinsePouring?'':'none');
-    $('#rinseStream').setAttribute('d',state.rinseToCell?'M996 173 C930 230 840 270 750 310':'M1204 173 C1150 230 1070 175 996 173');
-    $('#rinsingVisual text').setAttribute('x',state.rinseToCell?'750':'996');$('#rinsingVisual text').setAttribute('y',state.rinseToCell?'285':'150');
-    $('#rinseStream').classList.toggle('rinsing-stream',state.rinsePouring);
+    $('#thermometerReadout').textContent=`${state.temperatureValue.toFixed(1)} °C`;
+    $('#thermometerReadout').setAttribute('opacity',state.temperatureReading?'1':'0');
+    const stream=$('#rinseStream'), streamHighlight=$('#rinseStreamHighlight');
+    const activePour=state.pourSource;
+    $('#waterPourVisual').setAttribute('display',activePour?'':'none');
+    if(activePour){
+      const isBeaker=activePour==='beaker',isFirstWater=activePour==='water';
+      const p=isBeaker?supportDragPositions.beaker.cell:isFirstWater?supportDragPositions.water.beaker:activePour==='nacl'?supportDragPositions.electrolyte.cylinder:supportDragPositions.water.cylinder;
+      const start=isBeaker?[p[0]+126,p[1]+23]:isFirstWater?[p[0]+49,p[1]+18]:activePour==='nacl'?(()=>{const point=supportLocalPoint('electrolyte',45,66);return[point.x,point.y];})():(()=>{const point=supportLocalPoint('water',49,18);return[point.x,point.y];})();
+      const cylinderMouth=supportLocalPoint('cylinder',52.5,16);
+      const end=isBeaker?[450,198]:isFirstWater?[697,312]:[cylinderMouth.x,cylinderMouth.y];
+      const dx=end[0]-start[0],dy=end[1]-start[1];
+      const streamD=`M${start[0]} ${start[1]} C${start[0]+dx*.12} ${start[1]+dy*.34} ${end[0]-dx*.1} ${end[1]-dy*.32} ${end[0]} ${end[1]}`;
+      stream.setAttribute('d',streamD);streamHighlight.setAttribute('d',streamD);
+    }
+    $('#rinseStream').classList.toggle('rinsing-stream',Boolean(state.pourSource));
+    $('#rinseStreamHighlight').classList.toggle('rinsing-stream',Boolean(state.pourSource));
     $('#stirSwirl').setAttribute('display',state.stirMotion?'':'none');
     const workingInventory = $('#inventoryList [data-item="working"] small');
     if (workingInventory) workingInventory.textContent=state.rinsing?'Rinsing…':state.specimenRinsed?'Rinsed successfully':'Mild steel · rinse required';
     if (!$('#scanBubbles')) {
       const bubbles = document.createElementNS('http://www.w3.org/2000/svg', 'g'); bubbles.id = 'scanBubbles'; bubbles.setAttribute('class', 'scan-bubbles');
-      [[434,368,4],[476,386,5],[526,362,4],[570,390,3]].forEach(([cx,cy,r],i)=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r',r);c.style.animationDelay=`${i*.22}s`;bubbles.append(c);});
+      [[442,396,3],[452,379,4],[468,402,2.5],[490,387,3],[518,399,3.5],[540,378,2.5],[558,397,4],[575,382,2.5]].forEach(([cx,cy,r],i)=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r',r);c.classList.add(i%3===0?'scan-bubble-warm':'scan-bubble-cool');c.style.animationDelay=`${i*.19}s`;bubbles.append(c);});
       $('#cell').append(bubbles);
     }
-    $('#scanBubbles').style.opacity=state.simulation==='running'&&state.electrolyte?'1':'0';
+    if(!$('#scanIons')){
+      const ions=document.createElementNS('http://www.w3.org/2000/svg','g');ions.id='scanIons';ions.setAttribute('class','scan-ions');ions.setAttribute('clip-path','url(#cellInside)');
+      [[474,371,3,'positive'],[500,393,2.5,'negative'],[528,369,3,'positive'],[550,385,2.5,'negative'],[487,407,2,'negative'],[537,404,2,'positive']].forEach(([cx,cy,r,charge],i)=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r',r);c.classList.add('scan-ion',`ion-${charge}`);c.style.animationDelay=`${i*.27}s`;ions.append(c);});
+      $('#cell').append(ions);
+    }
+    const electrochemicalActivity=state.simulation==='running'&&state.electrolyte;
+    $('#scanBubbles').style.opacity=electrochemicalActivity?'1':'0';$('#scanIons').style.opacity=electrochemicalActivity?'1':'0';
     if (!$('#specimenGlow')) { const glow=document.createElementNS('http://www.w3.org/2000/svg','rect');glow.id='specimenGlow';glow.setAttribute('x','445');glow.setAttribute('y','339');glow.setAttribute('width','26');glow.setAttribute('height','53');glow.setAttribute('rx','5');glow.setAttribute('fill','none');glow.setAttribute('stroke','#68d8c4');glow.setAttribute('stroke-width','3');$('#working').append(glow); }
     $('#specimenGlow').style.opacity=state.simulation==='running'||state.specimenRinsed||state.rinsing?'1':'0';
     document.querySelectorAll('.electrode-slot').forEach(el=>el.classList.toggle('active',state.selectedItem==='holder'?el.dataset.zone==='holderZone':Boolean(state.selectedItem&&el.dataset.zone===`slot${terminalFor[state.selectedItem]||''}`)));
@@ -598,19 +716,20 @@
     $('#powerSwitch').classList.toggle('on',state.powered);$('#powerLed').classList.toggle('on',state.powered);$('#powerStatus').textContent=state.powered?'Potentiostat on':'Potentiostat off';
     const ready=setupReady();$('#startBtn').disabled=!(ready&&(state.simulation==='idle'||state.simulation==='complete'||state.simulation==='stopped'));
     if(state.simulation==='idle'||state.simulation==='stopped')$('#simulationMessage').textContent=nextSetupStep();
-    $('#pauseBtn').disabled=!['running','paused'].includes(state.simulation);$('#pauseBtn').textContent=state.simulation==='paused'?'Resume':'Pause';$('#stopBtn').disabled=!['running','paused'].includes(state.simulation);
     $('#labStatus').textContent=state.simulation==='running'?'Simulation running':ready?'Setup ready':'Setup required';$('#labLed').classList.toggle('ready',ready);$('#labLed').classList.toggle('running',state.simulation==='running');
     updateCalculations();updateInstructor();
     paintReadings();drawChart();
   }
   function reset() {
-    clearTimeout(state.stirTimer);clearTimeout(state.rinseTimer);clearTimeout(state.transferTimer);state.stirTimer=null;state.rinseTimer=null;state.transferTimer=null;state.stirMotion=false;equipmentDrag=null;if(wireDrag?.handle)wireDrag.handle.style.pointerEvents='';wireDrag=null;$('#wirePreview').classList.remove('visible');
+    clearTimeout(state.stirTimer);clearTimeout(state.rinseTimer);clearTimeout(state.transferTimer);cancelAnimationFrame(state.temperatureFrame);cancelAnimationFrame(state.beakerStirFrame);state.beakerStirFrame=0;state.beakerStirEnergy=0;state.beakerStirPhase=0;state.temperatureFrame=0;state.temperatureReading=false;state.temperatureStart=0;state.temperatureValue=20;state.stirTimer=null;state.rinseTimer=null;state.transferTimer=null;state.stirMotion=false;equipmentDrag=null;if(wireDrag?.handle)wireDrag.handle.style.pointerEvents='';wireDrag=null;$('#wirePreview').classList.remove('visible');
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     $('#voiceStatus').textContent='Speech stopped.';
     clearInterval(state.timer);state.timer=null;state.selectedItem=null;state.selectedElectrode=null;
     Object.keys(state.placed).forEach(key=>state.placed[key]="potentiostat cell holder".split(" ").includes(key));state.supportPlaced={};Object.keys(state.connections).forEach(port=>state.connections[port]=false);
-    state.electrolyte=false;state.rinseWater=false;state.rinsePouring=false;state.rinseToCell=false;state.rinseInCell=false;state.specimenRinsed=false;state.rinsing=false;state.workingDetached=false;state.solutionMeasured=false;state.pipetteInCell=false;state.stirred=false;state.rodInCell=false;state.temperatureChecked=false;state.thermometerInCell=false;state.powered=false;state.wiringStarted=false;state.simulation='idle';state.seconds=0;state.ecorr=state.icorr=state.rate=state.current=state.potential=null;state.points=[];
+    state.pipetteLoaded=false;state.pipetteAtCylinder=false;state.pipetteDispensing=false;state.pipetteMl=0;state.waterBottleUsed=false;
+    state.electrolyte=false;state.rinseWater=false;state.rinsePouring=false;state.rinseToCell=false;state.rinseInCell=false;state.specimenRinsed=false;state.rinsing=false;state.workingDetached=false;state.bottleOpen=false;state.waterBottleMl=1000;state.naclSourceMl=100;state.cylinderNaclMl=0;state.cylinderWaterMl=0;state.beakerMl=0;state.cellWaterMl=0;state.waterAtBeaker=false;state.waterAtCell=false;state.beakerAtCell=false;state.pourSource=null;cancelAnimationFrame(state.waterFrame);state.waterFrame=0;state.waterLastFrame=0;state.solutionMeasured=false;state.pipetteInCell=false;state.stirred=false;state.rodInCell=false;state.rodInBeaker=false;state.temperatureChecked=false;state.thermometerInCell=false;state.temperatureReading=false;state.temperatureValue=20;state.temperatureStart=0;state.powered=false;state.wiringStarted=false;state.simulation='idle';state.seconds=0;state.ecorr=state.icorr=state.rate=state.current=state.potential=null;state.points=[];
     $('#working').setAttribute('transform','');$('#working').style.opacity='';
+    guideHistory=[];guideHistoryIndex=-1;latestGuideTitle=null;
     $('#simulationMessage').textContent='Prepare the specimen and electrolyte, place the electrodes, connect all ports, then power the instrument.';paint();window.scrollTo({top:0,behavior:'smooth'});toast('Experiment reset. Begin with specimen and electrolyte preparation.');
   }
   function onSceneClick(event) {
@@ -624,7 +743,7 @@
       state.selectedItem=null;state.selectedElectrode=null;paint();
       toast('Beaker is filled. Drag it into the cell to pour rinse water.');return;
     }
-    if (supportObject?.dataset.support==='water' && state.supportPlaced.water && !state.rinseWater && !state.rinseInCell && !state.rinsing && !state.rinsePouring && !state.specimenRinsed) { useSupportTool('water','beakerZone'); return; }
+    if (supportObject?.dataset.support==='water' && state.supportPlaced.water) { toast(state.bottleOpen?(state.specimenRinsed?'Drag the open bottle over the measuring cylinder to pour.':'Drag the open bottle over the beaker to pour.'):'Click the bottle cap to open it.'); return; }
     if (supportObject?.dataset.support==='cylinder' && state.supportPlaced.cylinder && !state.solutionMeasured) { useSupportTool('cylinder','solutionZone'); return; }
     const usingObjectAsTarget=(state.selectedItem==='water'&&supportObject?.dataset.support==='beaker')||(state.selectedItem==='cylinder'&&supportObject?.dataset.support==='electrolyte');
     if(supportObject&&state.supportPlaced[supportObject.dataset.support]&&!usingObjectAsTarget){selectItem(supportObject.dataset.support);return;}
@@ -671,15 +790,88 @@
     powerTarget.querySelector('text').setAttribute('x', powerX); powerTarget.querySelector('text').setAttribute('y', powerY + 4);
     return result;
   }
-  const supportDragPositions = { beaker: { rest: [650, 164] }, pipette: { rest: [755, 385], cell: [400, 255] }, rod: { rest: [855, 385], cell: [430, 335] }, thermometer: { rest: [755, 292], cell: [420, 160] } };
+  const supportDragPositions = { beaker: { rest: [625, 290], cell: [353, 150] }, cylinder: { rest: [625, 326] }, electrolyte: { rest: [770, 326], cylinder: [625, 210] }, water: { rest: [790, 300], beaker: [648, 230], cylinder: [625, 210] }, pipette: { rest: [755, 385], cylinder: [625, 255], cell: [400, 255] }, rod: { rest: [980, 385], beaker: [642, 324] }, thermometer: { rest: [890, 292], cell: [420, 160] } };
   let equipmentDrag = null;
-  const setSupportPosition = (key, position) => $('#supportEquipment').querySelector(`[data-support="${key}"]`).setAttribute('transform', `translate(${position[0]} ${position[1]})`);
-  function inCellDrop(point) { return ((point.x - 750) / 142) ** 2 + ((point.y - 315) / 145) ** 2 <= 1; }
+  const setSupportPosition = (key, position) => { const active=state.pourSource===key||(key==='water'&&state.pourSource==='waterToCylinder')||(key==='electrolyte'&&state.pourSource==='nacl'); const angle=active?(key==='water'?-34:key==='beaker'?-28:-28):key==='pipette'&&state.pipetteAtCylinder?90:0, pivot=key==='water'?'49 18':key==='electrolyte'?'57 24':key==='beaker'?'126 23':key==='pipette'?'66 28.5':'46 9', scale=key==='thermometer'&&!state.thermometerInCell?' scale(.68)':''; $('#supportEquipment').querySelector(`[data-support="${key}"]`).setAttribute('transform', `translate(${position[0]} ${position[1]}) rotate(${angle} ${pivot})${scale}`); };
+  function scenePoint(key,x,y) { const node=$(`#supportEquipment [data-support="${key}"]`),pt=$('#labScene').createSVGPoint();pt.x=x;pt.y=y;return pt.matrixTransform(node.getCTM()); }
+  function supportLocalPoint(key,x,y) { const node=$(`#supportEquipment [data-support="${key}"]`),pt=$('#labScene').createSVGPoint();pt.x=x;pt.y=y;return pt.matrixTransform(node.getCTM()).matrixTransform($('#supportEquipment').getCTM().inverse()); }
+  function inCylinderDrop(point) {
+    const centerX=supportDragPositions.cylinder.rest[0]+300+52,centerY=supportDragPositions.cylinder.rest[1]+84;
+    return ((point.x-centerX)/82)**2+((point.y-centerY)/112)**2<=1;
+  }
+  function beakerStirCenter() { return [supportDragPositions.beaker.rest[0]+372,supportDragPositions.beaker.rest[1]+83]; }
+  function inBeakerDrop(point) { const [centerX,centerY]=beakerStirCenter();return ((point.x-centerX)/84)**2+((point.y-centerY)/92)**2<=1; }
+  function rodCellPosition() { const liquidTop=415-210*Math.max(0,Math.min(1,state.cellWaterMl/2000));return[410,liquidTop-36]; }
+  function inCellDrop(point) {
+    const cell=$('#cell'),matrix=cell.getCTM(),sceneMatrix=$('#sceneEquipment').getCTM();if(!matrix||!sceneMatrix)return false;
+    const local=$('#labScene').createSVGPoint();local.x=point.x;local.y=point.y;
+    const p=local.matrixTransform(sceneMatrix).matrixTransform(matrix.inverse());
+    return p.x>=378&&p.x<=622&&p.y>=184&&p.y<=432;
+  }
+  function settleBeakerStir() {
+    state.beakerStirFrame = 0;
+    if (equipmentDrag?.kind === 'rod-beaker') return;
+    state.beakerStirEnergy *= .93;
+    if (state.beakerStirEnergy < .018) state.beakerStirEnergy = 0;
+    state.beakerStirPhase += .09 * state.beakerStirEnergy;
+    paint();
+    if (state.beakerStirEnergy) state.beakerStirFrame = requestAnimationFrame(settleBeakerStir);
+  }
   function finishRinse() {
     clearTimeout(state.rinseTimer); state.rinseTimer = null;
     state.rinsing = false; state.rinseInCell = false; state.rinseToCell = false; state.specimenRinsed = true; state.workingDetached = false;
     $('#working').setAttribute('transform', ''); $('#working').style.opacity = '';
     paint(); toast('Working Electrode Successfully Rinsed.', 'success');
+  }
+  function pourFrame(now) {
+    if (!state.pourSource) { state.waterFrame=0; state.waterLastFrame=0; paint(); return; }
+    const dt=state.waterLastFrame?Math.min(.05,(now-state.waterLastFrame)/1000):0; state.waterLastFrame=now;
+    const amount=(state.pourSource==='nacl'?30:120)*dt;
+    if(state.pourSource==='water'){
+      const moved=Math.min(amount,state.waterBottleMl,500-state.beakerMl);state.waterBottleMl-=moved;state.beakerMl+=moved;
+      state.rinsePouring=state.beakerMl>0;
+      if(state.waterBottleMl<=.01||state.beakerMl>=499.99){state.waterBottleMl=Math.max(0,state.waterBottleMl);state.beakerMl=Math.min(500,state.beakerMl);state.pourSource=null;state.waterAtBeaker=false;state.waterBottleUsed=true;toast(state.waterBottleMl<=0?'Bottle empty.':'Beaker capacity reached. The water bottle was removed from the bench.','success');}
+    }else if(state.pourSource==='beaker'){
+      const moved=Math.min(amount,state.beakerMl,2000-state.cellWaterMl);state.beakerMl-=moved;state.cellWaterMl+=moved;
+      state.rinseToCell=state.cellWaterMl>0;
+      if(state.beakerMl<=.01||state.cellWaterMl>=1999.99){state.beakerMl=Math.max(0,state.beakerMl);state.cellWaterMl=Math.min(2000,state.cellWaterMl);state.pourSource=null;state.beakerAtCell=false;state.specimenRinsed=state.cellWaterMl>0;toast('Cell rinse complete. The beaker returned to its place. Place the measuring cylinder next.','success');}
+    }else if(state.pourSource==='nacl'){
+      const capacity=Math.max(0,100-state.cylinderNaclMl-state.cylinderWaterMl),moved=Math.min(amount,state.naclSourceMl,capacity);
+      state.naclSourceMl-=moved;state.cylinderNaclMl+=moved;
+      state.solutionMeasured=state.cylinderNaclMl>=50;
+      if(state.naclSourceMl<=.01||capacity<=moved+.01){state.naclSourceMl=Math.max(0,state.naclSourceMl);state.cylinderNaclMl=Math.min(100-state.cylinderWaterMl,state.cylinderNaclMl);state.pourSource=null;toast(state.naclSourceMl<=0?'NaCl source emptied.':'Measuring cylinder reached 100 mL.','success');}
+    }else if(state.pourSource==='waterToCylinder'){
+      const capacity=Math.max(0,100-state.cylinderNaclMl-state.cylinderWaterMl),moved=Math.min(amount,state.waterBottleMl,capacity);
+      state.waterBottleMl-=moved;state.cylinderWaterMl+=moved;
+      if(state.waterBottleMl<=.01||capacity<=moved+.01){state.waterBottleMl=Math.max(0,state.waterBottleMl);state.cylinderWaterMl=Math.min(100-state.cylinderNaclMl,state.cylinderWaterMl);state.pourSource=null;state.waterBottleUsed=true;toast(state.waterBottleMl<=0?'Distilled water bottle emptied.':'Measuring cylinder reached 100 mL.','success');}
+    }
+    paint(); if(state.pourSource)state.waterFrame=requestAnimationFrame(pourFrame);else{state.rinsePouring=false;state.rinseToCell=false;state.rinseWater=state.beakerMl>0;state.rinseInCell=state.cellWaterMl>0;}
+  }
+  function beginPour(source){
+    if(state.pourSource)cancelAnimationFrame(state.waterFrame);
+    state.pourSource=source;state.rinseToCell=source==='beaker';state.rinsePouring=source==='water';state.waterLastFrame=0;
+    state.waterFrame=requestAnimationFrame(pourFrame);toast(source==='water'?'Pouring distilled water into the beaker.':source==='beaker'?'Pouring rinse water into the cell.':source==='nacl'?'Pouring 3.5% NaCl into the measuring cylinder.':'Pouring distilled water into the measuring cylinder.');paint();
+  }
+  function stopPour(message='Pouring stopped.'){
+    if(!state.pourSource)return;
+    const stoppedSource=state.pourSource;
+    cancelAnimationFrame(state.waterFrame);state.waterFrame=0;state.waterLastFrame=0;
+    state.pourSource=null;state.rinsePouring=false;state.rinseToCell=false;
+    state.waterAtBeaker=false;state.beakerAtCell=false;
+    state.rinseWater=state.beakerMl>0;state.rinseInCell=state.cellWaterMl>0;
+    if(stoppedSource==='beaker'&&state.cellWaterMl>0){state.specimenRinsed=true;message='Cell rinse complete. The beaker returned to its place. Place the measuring cylinder next.';}
+    if(stoppedSource==='nacl'){state.solutionMeasured=state.cylinderNaclMl>=50;message=state.solutionMeasured?'50 mL or more of NaCl measured. Continue with the cylinder or pipette.':'NaCl pour stopped. Add at least 50 mL to measure the electrolyte.';}
+    paint();toast(message,'success');
+  }
+  function thermometerFrame(now){
+    if(!state.temperatureReading){state.temperatureFrame=0;return;}
+    const progress=Math.min(1,Math.max(0,(now-state.temperatureStart)/5000));
+    state.temperatureValue=20+5*progress;
+    if(progress>=1){
+      state.temperatureValue=25;state.temperatureReading=false;state.temperatureChecked=true;state.thermometerInCell=false;state.temperatureFrame=0;
+      paint();toast('Temperature reading complete: 25.0 °C. The thermometer was removed.','success');return;
+    }
+    paint();state.temperatureFrame=requestAnimationFrame(thermometerFrame);
   }
   function svgPoint(event) {
     const svg = $('#labScene'), point = svg.createSVGPoint();
@@ -707,18 +899,41 @@
     if (event.button !== 0 || ['running','paused'].includes(state.simulation)) return;
     const supportObject = event.target.closest('.support-object[data-support]');
     const supportKey = supportObject?.dataset.support;
+    if((supportKey==='water'&&(state.pourSource==='water'||state.pourSource==='waterToCylinder'))||(supportKey==='electrolyte'&&state.pourSource==='nacl')||supportKey===state.pourSource){stopPour();suppressSceneClick=true;event.preventDefault();return;}
+    if (supportKey==='water' && event.target.closest('#bottleCapHit')) {
+      state.bottleOpen=!state.bottleOpen; paint(); toast(state.bottleOpen?'Bottle cap set on the bench. Drag the open bottle over the beaker to pour.':'Bottle cap replaced.'); event.preventDefault(); return;
+    }
+    if (supportKey==='water' && state.supportPlaced.water) {
+      if (!state.bottleOpen) { toast('Open the bottle cap before pouring.','error'); return; }
+      if (state.waterBottleMl<=0) { toast('The distilled water bottle is empty.','error'); return; }
+      const p=svgPoint(event), pos=state.pourSource==='waterToCylinder'?supportDragPositions.water.cylinder:state.waterAtBeaker?supportDragPositions.water.beaker:supportDragPositions.water.rest;
+      equipmentDrag={kind:'water',element:supportObject,start:p,origin:pos,pointerId:event.pointerId,moved:false}; supportObject.setPointerCapture(event.pointerId);event.preventDefault();return;
+    }
+    if(supportKey==='thermometer'&&state.temperatureReading){toast('The thermometer is taking a reading. Wait for it to finish.');return;}
+    if(supportKey==='electrolyte'&&state.supportPlaced.electrolyte){
+      if(state.naclSourceMl<=0){toast('The 3.5% NaCl container is empty.','error');return;}
+      if(state.cylinderNaclMl+state.cylinderWaterMl>=100){toast('The measuring cylinder is full.','error');return;}
+      const p=svgPoint(event),origin=supportDragPositions.electrolyte.rest;
+      equipmentDrag={kind:'electrolyte',element:supportObject,start:p,origin,pointerId:event.pointerId,moved:false};supportObject.setPointerCapture(event.pointerId);event.preventDefault();return;
+    }
+    if (supportKey==='beaker' && state.supportPlaced.beaker && state.beakerMl>0 && !state.specimenRinsed) {
+      const p=svgPoint(event),pos=state.beakerAtCell?supportDragPositions.beaker.cell:supportDragPositions.beaker.rest;
+      equipmentDrag={kind:'beaker',element:supportObject,start:p,origin:pos,pointerId:event.pointerId,moved:false};supportObject.setPointerCapture(event.pointerId);event.preventDefault();return;
+    }
     if (supportKey === 'beaker' && state.supportPlaced.beaker && state.rinseWater && !state.specimenRinsed && !state.rinsePouring) {
       equipmentDrag = { kind: 'beaker-pour', element: supportObject, start: svgPoint(event), origin: supportDragPositions.beaker.rest, pointerId: event.pointerId, moved: false };
       supportObject.setPointerCapture(event.pointerId); event.preventDefault(); return;
     }
     if (supportObject && ['pipette','rod','thermometer'].includes(supportKey) && state.supportPlaced[supportKey] && (supportKey !== 'rod' || !state.stirred) && (supportKey !== 'thermometer' || !state.temperatureChecked) && (supportKey !== 'pipette' || !state.electrolyte)) {
-      const start = svgPoint(event), transform = supportDragPositions[supportKey].rest;
+      const start = svgPoint(event), beakerStir = supportKey === 'rod' && state.beakerMl > 0 && !state.beakerAtCell;
+      const transform = supportKey === 'rod' && state.rodInCell ? rodCellPosition() : supportKey === 'rod' && state.rodInBeaker ? supportDragPositions.rod.beaker : supportKey === 'pipette' && state.pipetteAtCylinder ? supportDragPositions.pipette.cylinder : supportDragPositions[supportKey].rest;
       const element = supportObject;
-      equipmentDrag = { kind: supportKey, element, start, origin: state[`${supportKey}InCell`] ? supportDragPositions[supportKey].cell : transform, pointerId: event.pointerId, moved: false };
+      const [beakerCenterX,beakerCenterY]=beakerStirCenter();
+      equipmentDrag = { kind: beakerStir ? 'rod-beaker' : supportKey, element, start, origin: state[`${supportKey}InCell`] ? (supportKey==='rod'?rodCellPosition():supportDragPositions[supportKey].cell) : transform, pointerId: event.pointerId, moved: false, startedInBeaker: beakerStir && state.rodInBeaker, lastAngle: Math.atan2(start.y-beakerCenterY,start.x-beakerCenterX), rotation: 0 };
       element.setPointerCapture(event.pointerId); event.preventDefault(); return;
     }
     const working = event.target.closest('#working.electrode');
-    if (working && state.rinseWater && !state.specimenRinsed) {
+    if (working && state.rinseInCell && !state.specimenRinsed) {
       equipmentDrag = { kind: 'rinse-electrode', element: working, start: svgPoint(event), pointerId: event.pointerId, moved: false };
       state.workingDetached = true; working.setAttribute('transform', ''); working.style.opacity = '1';
       working.setPointerCapture(event.pointerId); paint(); event.preventDefault(); return;
@@ -740,6 +955,25 @@
     if (drag.kind === 'rinse-electrode') {
       const dx = point.x - drag.start.x, dy = point.y - drag.start.y;
       drag.element.setAttribute('transform', `translate(${dx} ${dy})`);
+    } else if (drag.kind === 'rod-beaker') {
+      const dx = point.x - drag.start.x, dy = point.y - drag.start.y;
+      if (drag.startedInBeaker) {
+        const [centerX,centerY]=beakerStirCenter(),radius=Math.hypot(point.x-centerX,point.y-centerY);
+        if (radius > 18 && radius < 88) {
+          const angle = Math.atan2(point.y-centerY,point.x-centerX);
+          const delta = Math.atan2(Math.sin(angle-drag.lastAngle),Math.cos(angle-drag.lastAngle));
+          drag.rotation += delta; drag.lastAngle = angle;
+          if (Math.abs(drag.rotation) > .18) {
+            state.beakerStirPhase += delta;
+            state.beakerStirEnergy = Math.max(state.beakerStirEnergy,Math.min(1,Math.abs(drag.rotation)/3.1));
+            if (state.beakerStirFrame) cancelAnimationFrame(state.beakerStirFrame);
+            state.beakerStirFrame = 0;
+          }
+        }
+        const x = Math.max(636,Math.min(654,drag.origin[0]+dx*.14));
+        const y = Math.max(170,Math.min(187,drag.origin[1]+dy*.14));
+        setSupportPosition('rod',[x,y]); paint();
+      } else setSupportPosition('rod',[drag.origin[0]+dx,drag.origin[1]+dy]);
     } else {
       const dx = point.x - drag.start.x, dy = point.y - drag.start.y;
       setSupportPosition(drag.kind === 'beaker-pour' ? 'beaker' : drag.kind, [drag.origin[0] + dx, drag.origin[1] + dy]);
@@ -751,6 +985,59 @@
       equipmentDrag = null;
       if (!drag.moved) return;
       suppressSceneClick = true;
+      if (drag.kind === 'rod-beaker') {
+        const valid = drag.startedInBeaker || inBeakerDrop(point);
+        if (!valid || state.beakerMl <= 0) {
+          state.rodInBeaker = Boolean(drag.startedInBeaker && state.beakerMl > 0);
+          setSupportPosition('rod',state.rodInBeaker?supportDragPositions.rod.beaker:supportDragPositions.rod.rest);
+          paint(); invalid(state.beakerMl<=0?'Fill the beaker with water before stirring.':'Move the glass rod into the beaker.'); return;
+        }
+        state.rodInBeaker = true; state.rodInCell = false;
+        setSupportPosition('rod',supportDragPositions.rod.beaker);
+        if (Math.abs(drag.rotation) > .18) state.beakerStirEnergy = Math.max(state.beakerStirEnergy,Math.min(1,Math.abs(drag.rotation)/3.1));
+        if (state.beakerStirEnergy) { if (state.beakerStirFrame) cancelAnimationFrame(state.beakerStirFrame); state.beakerStirFrame=requestAnimationFrame(settleBeakerStir); }
+        paint();
+        if (!drag.startedInBeaker) toast('Rod immersed in the beaker. Move it in a circular path to stir the water.','success');
+        else if (Math.abs(drag.rotation) > .8) toast('The water is swirling; it will settle gradually when the rod stops.','success');
+        return;
+      }
+      if (drag.kind === 'pipette') {
+        if (!state.pipetteLoaded) {
+          const valid=inCylinderDrop(point)&&state.solutionMeasured&&state.cylinderNaclMl>=50;
+          if (!valid) { setSupportPosition('pipette',supportDragPositions.pipette.rest); paint(); invalid(state.solutionMeasured?'Place the empty pipette into the measuring cylinder to draw up NaCl.':'Measure at least 50 mL of NaCl in the cylinder first.'); return; }
+          state.pipetteMl=state.cylinderNaclMl+state.cylinderWaterMl;state.cylinderNaclMl=0;state.cylinderWaterMl=0;state.pipetteLoaded=true;state.pipetteAtCylinder=true;
+          setSupportPosition('pipette',supportDragPositions.pipette.cylinder);paint();toast(`Pipette filled with ${Math.round(state.pipetteMl)} mL of measured NaCl solution.`,'success');return;
+        }
+        if (!inCellDrop(point)) { setSupportPosition('pipette',supportDragPositions.pipette.cylinder);paint();invalid('Drag the filled pipette into the electrochemical cell to release the NaCl solution.');return; }
+        state.pipetteAtCylinder=false;state.pipetteLoaded=false;state.pipetteDispensing=true;state.pipetteInCell=true;state.electrolyte=true;state.cylinderNaclMl=0;state.cylinderWaterMl=0;state.pipetteMl=0;
+        setSupportPosition('pipette',supportDragPositions.pipette.cell);paint();toast('Releasing NaCl from the pipette into the cell.','success');
+        clearTimeout(state.transferTimer);state.transferTimer=setTimeout(()=>{state.pipetteInCell=false;state.pipetteDispensing=false;state.transferTimer=null;paint();toast('Measured NaCl solution transferred into the cell.','success');},1200);
+        return;
+      }
+      if (drag.kind==='water') {
+        const intoCylinder=state.specimenRinsed,target=intoCylinder?supportDragPositions.water.cylinder:supportDragPositions.water.beaker;
+        const candidate=[drag.origin[0]+point.x-drag.start.x,drag.origin[1]+point.y-drag.start.y],capacity=intoCylinder?100-state.cylinderNaclMl-state.cylinderWaterMl:500-state.beakerMl;
+        const valid=(Math.hypot(candidate[0]-target[0],candidate[1]-target[1])<78||(intoCylinder?inCylinderDrop(point):inBeakerDrop(point))) && capacity>0 && state.waterBottleMl>0;
+        setSupportPosition('water',valid?target:supportDragPositions.water.rest);
+        if(valid){state.waterAtBeaker=!intoCylinder;state.waterAtCell=false;beginPour(intoCylinder?'waterToCylinder':'water');}
+        else {paint();invalid(state.waterBottleMl<=0?'The distilled water bottle is empty.':capacity<=0?(intoCylinder?'The measuring cylinder is full.':'The beaker is full.'):(intoCylinder?'Position the open bottle above the measuring cylinder.':'Position the open bottle over the beaker to pour.'));}
+        return;
+      }
+      if(drag.kind==='electrolyte'){
+        const target=supportDragPositions.electrolyte.cylinder,candidate=[drag.origin[0]+point.x-drag.start.x,drag.origin[1]+point.y-drag.start.y];
+        const valid=(Math.hypot(candidate[0]-target[0],candidate[1]-target[1])<78||inCylinderDrop(point))&&state.naclSourceMl>0&&state.cylinderNaclMl+state.cylinderWaterMl<100;
+        setSupportPosition('electrolyte',valid?target:supportDragPositions.electrolyte.rest);
+        if(valid)beginPour('nacl');else{paint();invalid(state.naclSourceMl<=0?'The NaCl solution container is empty.':state.cylinderNaclMl+state.cylinderWaterMl>=100?'The measuring cylinder is full.':'Position the NaCl container above the measuring cylinder.');}
+        return;
+      }
+      if (drag.kind==='beaker') {
+        const candidate=[drag.origin[0]+point.x-drag.start.x,drag.origin[1]+point.y-drag.start.y], target=supportDragPositions.beaker.cell;
+        const valid=(Math.hypot(candidate[0]-target[0],candidate[1]-target[1])<95||inCellDrop(point)) && state.beakerMl>0 && state.cellWaterMl<2000;
+        setSupportPosition('beaker',valid?target:(state.beakerAtCell?supportDragPositions.beaker.cell:supportDragPositions.beaker.rest));
+        if(valid){state.beakerAtCell=true;beginPour('beaker');}
+        else {paint();invalid(state.beakerMl<=0?'Fill the beaker first.':state.cellWaterMl>=2000?'The cell is full.':'Position the beaker above the electrochemical cell to pour.');}
+        return;
+      }
       if (drag.kind === 'beaker-pour') {
         setSupportPosition('beaker', supportDragPositions.beaker.rest);
         if (!inCellDrop(point)) { paint(); invalid('Drag the filled beaker into the electrochemical cell to pour the rinse water.'); return; }
@@ -780,15 +1067,14 @@
         setSupportPosition(drag.kind, supportDragPositions[drag.kind].rest); paint();
         invalid(drag.kind === 'pipette' ? 'Measure the electrolyte first, then drag the Pipette into the cell.' : drag.kind === 'rod' ? 'Place the Glass Rod in the electrolyte after adding solution.' : 'Place the thermometer inside the cell after stirring the electrolyte.'); return;
       }
-      setSupportPosition(drag.kind, supportDragPositions[drag.kind].cell); state.selectedItem = null; state.selectedElectrode = null;
-      if (drag.kind === 'pipette') {
-        state.pipetteInCell = true; state.electrolyte = true; paint(); toast('Sodium chloride solution transferred into the cell.', 'success');
-        clearTimeout(state.transferTimer); state.transferTimer = setTimeout(() => { state.pipetteInCell = false; state.transferTimer = null; paint(); }, 1000);
-      } else if (drag.kind === 'rod') {
-        state.rodInCell = true; state.stirMotion = true; paint(); toast('Stirring the electrolyte.');
-        clearTimeout(state.stirTimer); state.stirTimer = setTimeout(() => { state.stirMotion = false; state.stirred = true; state.rodInCell = false; state.stirTimer = null; paint(); toast('Stirring complete. The rod returned to its resting position.', 'success'); }, 2600);
+      setSupportPosition(drag.kind,drag.kind==='rod'?rodCellPosition():supportDragPositions[drag.kind].cell); state.selectedItem = null; state.selectedElectrode = null;
+      if (drag.kind === 'rod') {
+        state.rodInCell = true; state.rodInBeaker = false; state.stirMotion = true; paint(); toast('Stirring the electrolyte.');
+        clearTimeout(state.stirTimer); state.stirTimer = setTimeout(() => { state.stirMotion = false; state.stirred = true; state.rodInCell = false; state.stirTimer = null; paint(); toast('Stirring complete. The rod returned to its resting position.', 'success'); }, 4500);
       } else {
-        state.thermometerInCell = true; state.temperatureChecked = true; paint(); toast('Cell temperature checked: 25 °C.', 'success');
+        state.thermometerInCell=true;state.temperatureReading=true;state.temperatureValue=20;state.temperatureStart=performance.now();
+        paint();toast('Thermometer placed. Hold it in the cell for five seconds while the temperature rises.');
+        state.temperatureFrame=requestAnimationFrame(thermometerFrame);
       }
       return;
     }
@@ -806,7 +1092,7 @@
     } else { state.selectedItem = null; state.selectedElectrode = null; }
     paint();
   });
-  $('#labScene').addEventListener('pointercancel', () => { if (wireDrag) wireDrag.handle.style.pointerEvents = ''; if (equipmentDrag?.kind === 'rinse-electrode') { equipmentDrag.element.setAttribute('transform', ''); equipmentDrag.element.style.opacity = ''; state.workingDetached = false; } else if (equipmentDrag?.kind) setSupportPosition(equipmentDrag.kind === 'beaker-pour' ? 'beaker' : equipmentDrag.kind, supportDragPositions[equipmentDrag.kind === 'beaker-pour' ? 'beaker' : equipmentDrag.kind].rest); wireDrag = null; equipmentDrag = null; $('#wirePreview').classList.remove('visible'); paint(); });
+  $('#labScene').addEventListener('pointercancel', () => { if (wireDrag) wireDrag.handle.style.pointerEvents = ''; if (equipmentDrag?.kind === 'rinse-electrode') { equipmentDrag.element.setAttribute('transform', ''); equipmentDrag.element.style.opacity = ''; state.workingDetached = false; } else if (equipmentDrag?.kind === 'rod-beaker') setSupportPosition('rod',equipmentDrag.startedInBeaker?supportDragPositions.rod.beaker:supportDragPositions.rod.rest); else if (equipmentDrag?.kind) setSupportPosition(equipmentDrag.kind === 'beaker-pour' ? 'beaker' : equipmentDrag.kind, supportDragPositions[equipmentDrag.kind === 'beaker-pour' ? 'beaker' : equipmentDrag.kind].rest); wireDrag = null; equipmentDrag = null; $('#wirePreview').classList.remove('visible'); paint(); });
   let inventoryDrag = null, suppressInventoryClick = false;
   const electrodeHeads = { working: [458,120], reference: [508,120], counter: [558,120] };
   $('#inventoryList').addEventListener('pointerdown', event => {
@@ -931,11 +1217,9 @@
   });
   $('#labScene').addEventListener('click',onSceneClick);
   $('#startBtn').addEventListener('click',startSimulation);
+  $('#previousStepBtn').addEventListener('click',()=>{if(guideHistoryIndex<=0)return;rewindToGuideStep(guideHistoryIndex-1);});
   $('#completionClose').addEventListener('click',()=>$('#experimentCompleteDialog').close());
-  $('#pauseBtn').addEventListener('click',()=>{if(state.simulation==='running'){state.simulation='paused';$('#simulationMessage').textContent='Scan paused.';}else if(state.simulation==='paused'){state.simulation='running';$('#simulationMessage').textContent='Scan resumed.';}paint();});
-  $('#stopBtn').addEventListener('click',()=>{if(state.timer)clearInterval(state.timer);state.timer=null;state.simulation='stopped';$('#simulationMessage').textContent='Scan stopped. Start again when ready.';paint();});
-  $('#voicePlay').addEventListener('click',()=>{if('speechSynthesis' in window&&window.speechSynthesis.paused){window.speechSynthesis.resume();$('#voiceStatus').textContent='Speaking';}else readInstruction();});
-  $('#voicePause').addEventListener('click',()=>{if(!('speechSynthesis' in window)){ $('#voiceStatus').textContent='Speech playback is unavailable in this browser.';return;}if(window.speechSynthesis.speaking&&!window.speechSynthesis.paused)window.speechSynthesis.pause();else $('#voiceStatus').textContent='No instruction is currently speaking.';});
+  $('#voicePlay').addEventListener('click',readInstruction);
   $('#voiceReplay').addEventListener('click',readInstruction);
   $('#voiceStop').addEventListener('click',()=>{speechRequestId++;if('speechSynthesis' in window)window.speechSynthesis.cancel();$('#voiceStatus').textContent='Stopped';});
   $('#voiceLanguage').addEventListener('change',()=>{sessionStorage.setItem('electrochem-vlab-language',$('#voiceLanguage').value);speechRequestId++;if('speechSynthesis' in window)window.speechSynthesis.cancel();lastVoiceInstruction='';updateInstructor();});

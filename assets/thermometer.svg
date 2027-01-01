@@ -1,0 +1,86 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="160" height="420"
+     viewBox="0 0 160 420">
+
+  <defs>
+    <linearGradient id="thermoGlass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9ccbdc"/>
+      <stop offset="25%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#e7f8ff"/>
+      <stop offset="100%" stop-color="#91c2d5"/>
+    </linearGradient>
+
+    <linearGradient id="mercury" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a90000"/>
+      <stop offset="45%" stop-color="#ff7777"/>
+      <stop offset="100%" stop-color="#c90000"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer glass tube -->
+  <rect x="57" y="25" width="46" height="310"
+        rx="23" fill="url(#thermoGlass)"
+        stroke="#789eae" stroke-width="3"/>
+
+  <!-- Inner tube -->
+  <rect x="72" y="40" width="16" height="275"
+        rx="8" fill="#eafaff"
+        stroke="#b5d4df" stroke-width="1.5"/>
+
+  <!-- Red temperature column -->
+  <rect id="thermometerColumn" x="76" y="260" width="8" height="52"
+        rx="4" fill="url(#mercury)"/>
+
+  <!-- Temperature bulb -->
+  <circle cx="80" cy="335" r="29"
+          fill="url(#thermoGlass)"
+          stroke="#789eae" stroke-width="3"/>
+
+  <circle cx="80" cy="335" r="19"
+          fill="url(#mercury)"/>
+
+  <!-- Glass highlights -->
+  <path d="M65 45 V285"
+        stroke="#ffffff" stroke-width="5"
+        stroke-linecap="round" opacity=".9"/>
+
+  <path d="M94 50 V280"
+        stroke="#ffffff" stroke-width="2"
+        opacity=".6"/>
+
+  <!-- Graduation marks -->
+  <g stroke="#35566a" stroke-width="2">
+    <path d="
+      M104 65 H119
+      M104 90 H114
+      M104 115 H119
+      M104 140 H114
+      M104 165 H119
+      M104 190 H114
+      M104 215 H119
+      M104 240 H114
+      M104 265 H119
+      M104 290 H114"/>
+  </g>
+
+  <!-- Temperature labels -->
+  <g font-family="Arial" font-size="11"
+     fill="#34566a">
+    <text x="123" y="69">100</text>
+    <text x="123" y="119">80</text>
+    <text x="123" y="169">60</text>
+    <text x="123" y="219">40</text>
+    <text x="123" y="269">20</text>
+    <text x="123" y="294">10</text>
+  </g>
+
+  <!-- Unit -->
+  <text x="80" y="390"
+        text-anchor="middle"
+        font-family="Arial"
+        font-size="14"
+        font-weight="bold"
+        fill="#45677b">°C</text>
+
+</svg>

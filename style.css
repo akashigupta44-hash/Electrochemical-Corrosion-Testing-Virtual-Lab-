@@ -33,7 +33,7 @@
 .instructor-copy b{color:#9b4b34;font-size:8px;font-weight:800}
 .instructor-copy span{color:#536b78;font-size:8px}
 .guide-target{outline:2px solid #e4613f!important;outline-offset:2px;filter:drop-shadow(0 0 5px #e8644777)!important;animation:guide-pulse 1s ease-in-out infinite alternate}
-.inventory-item.guide-target{border-color:#dc6243!important;background:#fff4ee!important}
+.inventory-item.guide-target{border-color:#dc6243!important;background:linear-gradient(145deg,#f2f4f5,#dfe3e5)!important}
 #supportAnchor.active rect{fill:transparent;stroke:transparent;stroke-width:0;filter:none}#supportAnchor.active text{display:none}#supportAnchor.guide-target{outline:none!important;filter:none!important;animation:none!important}
 .guide-arrow{position:fixed;left:-100px;top:-100px;z-index:20;width:53px;height:20px;pointer-events:none;opacity:0;transition:opacity .16s ease, left .16s ease, top .16s ease}
 .guide-arrow.visible{opacity:1;animation:guide-blink .72s ease-in-out infinite alternate}
@@ -115,6 +115,12 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .inventory-item>span:nth-child(2){display:none!important}
 .inventory-item .thumb{width:31px;height:32px;flex-basis:31px}
 .support-object{cursor:pointer}
+.support-object[data-support="water"],.support-object[data-support="beaker"],.support-object[data-support="electrolyte"],.support-object[data-support="thermometer"]{touch-action:none;transition:transform .28s cubic-bezier(.2,.75,.25,1)}
+#bottleCap{transform-box:fill-box;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.75,.25,1)}
+#bottleCap.open{transform:translate(20px,-5px) rotate(38deg)}
+.support-object[data-support="water"].pouring,.support-object[data-support="beaker"].pouring,.support-object[data-support="electrolyte"].pouring{filter:url(#equipmentShadow) drop-shadow(0 0 4px #77d5eb99)}
+#beakerWater,#bottleWater{transition:opacity .18s}#beakerSurface{animation:water-ripple 1.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes water-ripple{to{opacity:.55}}
 .support-object:hover{filter:url(#equipmentShadow) drop-shadow(0 0 5px #188b9666)}
 .inventory-item{justify-content:flex-start}
 .inventory-item>span:nth-child(2){display:grid!important;width:auto}
@@ -123,7 +129,7 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 .wire-plug.connected{display:block}
 .we-plug{fill:#29965e}.re-plug{fill:#d7e1e5}.ce-plug{fill:#c95661}
 .support-object #rodStir{transform-box:fill-box;transform-origin:center}
-.support-object #rodStir.stirring{animation:rod-stir .55s ease-in-out 4 alternate}
+.support-object #rodStir.stirring{animation:rod-stir .65s ease-in-out infinite alternate}
 @keyframes rod-stir{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
 .workstation.has-started .results{grid-template-columns:156px minmax(260px,1.15fr) minmax(180px,1.3fr) minmax(220px,1.5fr);gap:8px;align-items:center;padding:7px 9px}
 .workstation.has-started .result-chart{display:block;height:78px;min-width:0}
@@ -186,7 +192,7 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 
 .we-wire{stroke:#c93543}.re-wire{stroke:#285bc7}.ce-wire{stroke:#188452}.wire-free-end{display:none;stroke:#fff;stroke-width:2;cursor:grab;touch-action:none}.wire-free-end.available{display:block}.wire-free-end:active{cursor:grabbing}.we-plug{fill:#c93543}.re-plug{fill:#285bc7}.ce-plug{fill:#188452}
 
-.bottle-label{font:700 8px 'Segoe UI',Arial,sans-serif;letter-spacing:.2px;fill:#6b572d}.support-object[data-support=rod],.support-object[data-support=thermometer],#working{touch-action:none}#rinseStream.rinsing-stream{animation:rinse-flow .38s linear infinite}@keyframes rinse-flow{to{stroke-dashoffset:-26}}#stirSwirl ellipse{animation:liquid-swirl .8s linear infinite;transform-origin:758px 306px}#stirSwirl ellipse+ellipse{animation-direction:reverse;animation-duration:.65s}@keyframes liquid-swirl{to{transform:rotate(360deg)}}
+.bottle-label{font:700 8px 'Segoe UI',Arial,sans-serif;letter-spacing:.2px;fill:#6b572d}.support-object[data-support=rod],.support-object[data-support=thermometer],#working{touch-action:none}#supportEquipment [data-support=rod]{cursor:grab}#supportEquipment [data-support=rod]:active{cursor:grabbing}#beakerStirEffects .beaker-ripple{fill:none;stroke:#edfcff;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}#beakerStirEffects.active .beaker-ripple{animation:beaker-ripple 1.25s ease-out infinite}#beakerStirEffects.active .ripple-two{animation-delay:.4s}#beakerStirEffects.active .ripple-three{animation-delay:.8s}@keyframes beaker-ripple{0%{transform:scale(.45);opacity:.78}100%{transform:scale(3.5);opacity:0}}#pipetteTransferVisual path{animation:pipette-flow .38s linear infinite}#pipetteStream{stroke-dasharray:9 6}#pipetteStreamHighlight{stroke-dasharray:2 12}@keyframes pipette-flow{to{stroke-dashoffset:-30}}#rinseStream.rinsing-stream,#rinseStreamHighlight.rinsing-stream{animation:rinse-flow .38s linear infinite}@keyframes rinse-flow{to{stroke-dashoffset:-26}}#stirSwirl ellipse{animation:liquid-swirl .8s linear infinite;transform-origin:758px 306px}#stirSwirl ellipse+ellipse{animation-direction:reverse;animation-duration:.65s}@keyframes liquid-swirl{to{transform:rotate(360deg)}}
 
 #potentiostat .port-target text{display:none}#working.detached text{display:none}.inventory-item[data-item=working]{touch-action:none}
 
@@ -203,6 +209,60 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
   .workstation.has-started.has-connection-progress .inventory{height:140px;grid-template-rows:68px 58px}
   .workstation.has-started.has-connection-progress .connection-progress{grid-column:1/-1;grid-row:2}
 }
+.workstation .inventory{background:linear-gradient(145deg,#818b91 0%,#68737a 48%,#566168 100%);border-color:#45525a;box-shadow:inset 1px 1px 0 #c2c9cc,inset -2px -2px 5px #344047,0 4px 10px #20313a2e}
+.workstation .inventory .kicker{color:#d4dcdf}
+.workstation .inventory .panel-title h2{color:#f4f7f8;text-shadow:0 1px 1px #33434b}
+.workstation .inventory-count{background:linear-gradient(#e4e9eb,#c5cfd3);color:#465963;border:1px solid #59676e;box-shadow:inset 0 1px #fff}
+
+/* Keep experiment controls with the equipment and give the bench the full height. */
+.inventory-run-controls{display:grid;flex:0 0 auto;order:2;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;padding:8px;border:1px solid #46535a;border-radius:4px;background:linear-gradient(145deg,#778188,#626d74);box-shadow:inset 1px 1px 0 #aab2b6, inset -1px -1px 2px #4c575d}
+.inventory-run-controls>span{grid-column:1/-1;min-height:27px;color:#f0f4f5;font-size:9px;line-height:1.35}
+.inventory-run-controls button{min-width:0;height:28px;padding:0 4px;border:1px solid #d3dcdf;border-radius:3px;background:linear-gradient(#f6f8f9,#dce3e6);color:#304a58;font-size:8px;white-space:nowrap;cursor:pointer}
+.inventory-run-controls #startBtn{border-color:#145a79;background:linear-gradient(#287e9e,#165879);color:#fff}
+.inventory-run-controls button:disabled{opacity:.5;cursor:not-allowed}
+.workstation:not(.has-started){grid-template-rows:minmax(0,1fr)}
+.workstation:not(.has-started) .inventory{grid-row:1}
+.workstation:not(.has-started) .results{display:none}
+.workstation.has-started .results{grid-template-columns:156px minmax(220px,1fr) minmax(140px,.8fr)}
+.inventory-list{order:3}
+.connection-progress{order:4}
+@media(max-width:760px){
+  .workstation:not(.has-started),.workstation.has-started{grid-template-rows:194px minmax(330px,1fr) auto}
+  .workstation:not(.has-started) .inventory,.workstation.has-started .inventory{height:194px;grid-template-rows:68px 62px 58px}
+  .workstation:not(.has-started) .inventory-run-controls,.workstation.has-started .inventory-run-controls{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:2px 0 0;padding:4px}
+  .inventory-run-controls>span{grid-column:1/-1;min-height:19px;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .inventory-run-controls button{height:28px;padding:0 3px;font-size:8px}
+  .workstation:not(.has-started) .connection-progress,.workstation.has-started .connection-progress{grid-column:1/-1;grid-row:3;margin:2px 0 0;padding:4px}
+}
+.workstation .inventory .panel-hint{color:#e0e6e8}
+.workstation .inventory .inventory-item{background:linear-gradient(155deg,#f9fbfc,#dfe6e9);border-color:#697880;box-shadow:inset 0 1px #fff,0 2px 3px #24333a45}
+.workstation .inventory .inventory-item:hover{background:linear-gradient(155deg,#fff,#e8f0f2);border-color:#b5d2d8}
+.workstation .inventory .inventory-item.selected{background:linear-gradient(155deg,#f4ffff,#d3ecee);border-color:#168997;box-shadow:inset 0 1px #fff,0 0 0 1px #bce2e5,0 2px 4px #22394055}
+#thermometerReadout{font:700 11px 'Segoe UI',Arial,sans-serif;letter-spacing:.2px;fill:#17677a;paint-order:stroke;stroke:#f5fbfc;stroke-width:2px;stroke-linejoin:round;pointer-events:none}
+#stirSwirl .stir-ring{fill:none;stroke:#c8fff5;stroke-width:3;stroke-linecap:round;stroke-dasharray:18 10;animation:stir-flow 1.05s linear infinite}
+#stirSwirl .stir-ring-two{stroke:#f0ffff;stroke-width:2;stroke-dasharray:11 12;animation-duration:.78s;animation-direction:reverse}
+#stirSwirl .stir-current{fill:none;stroke:#e6fffb;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:12 9;animation:stir-flow .55s linear infinite}
+#stirSwirl .stir-current-two{stroke:#9ff3e9;stroke-width:2;animation-duration:.72s;animation-direction:reverse}
+#stirSwirl .stir-bubble{fill:#dfffff;stroke:#8de4de;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:stir-bubble-rise 1.15s ease-in infinite}
+#stirSwirl .stir-bubble-two{animation-delay:.38s;animation-duration:1.3s}
+#stirSwirl .stir-bubble-three{animation-delay:.72s;animation-duration:1.05s}
+#liquidSurface.stirring{stroke-dasharray:16 9;animation:stir-flow .5s linear infinite}
+#electrolyteLiquid.stirring{transform-box:fill-box;transform-origin:center;animation:liquid-slosh .56s ease-in-out infinite alternate}
+@keyframes stir-flow{to{stroke-dashoffset:-28}}
+@keyframes stir-bubble-rise{0%{opacity:.85;transform:translateY(3px) scale(.8)}75%{opacity:.7}100%{opacity:0;transform:translateY(-23px) scale(1.15)}}
+@keyframes liquid-slosh{from{transform:skewX(-1deg) scaleY(.98)}to{transform:skewX(1deg) scaleY(1.025)}}
+.scan-ions{pointer-events:none;transition:opacity .25s ease}
+.scan-ions .scan-ion{stroke:#eaffff;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:scan-ion-drift 2.2s ease-in-out infinite alternate}
+.scan-ions .ion-positive{fill:#f3a58f;filter:drop-shadow(0 0 3px #f58f7880)}
+.scan-ions .ion-negative{fill:#8be4ec;filter:drop-shadow(0 0 3px #72dce688)}
+.scan-ions .scan-ion:nth-child(2n){animation-duration:2.7s;animation-direction:alternate-reverse}
+.scan-ions .scan-ion:nth-child(3n){animation-duration:1.85s}
+.scan-bubbles circle{animation:scan-bubble-rise 1.55s cubic-bezier(.25,.65,.35,1) infinite}
+.scan-bubbles .scan-bubble-warm{fill:#ffd4b8;stroke:#fff0e7;filter:drop-shadow(0 0 3px #f39b7677)}
+.scan-bubbles .scan-bubble-cool{fill:#dfffff;stroke:#fff;filter:drop-shadow(0 0 3px #80dfe477)}
+#cell.scan-active #liquidSurface{stroke-dasharray:18 11;animation:liquid-mix .7s linear infinite}
+@keyframes scan-ion-drift{from{transform:translate(-7px,2px)}to{transform:translate(8px,-5px)}}
+@keyframes scan-bubble-rise{0%{opacity:.15;transform:translateY(4px) scale(.65)}25%{opacity:.9}85%{opacity:.75}100%{opacity:0;transform:translateY(-38px) scale(1.15)}}
 .equipment-tooltip{position:fixed;z-index:19;width:min(240px,calc(100vw - 16px));padding:10px 12px;border:1px solid #d7e4e9;border-radius:7px;background:#fff;color:#405967;box-shadow:0 8px 24px #173c5728;opacity:0;transform:translateY(4px);transition:opacity .16s ease,transform .16s ease;pointer-events:none}
 .equipment-tooltip strong{display:block;margin:0 0 4px;color:#173c57;font-size:12px;line-height:1.25}
 .equipment-tooltip span{display:block;color:#5d707b;font-size:10px;line-height:1.45}
@@ -355,4 +415,40 @@ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
   .observation-card{grid-column:1}
   .calculation-heading{align-items:flex-start;flex-direction:column;gap:4px}
   .calculation-card label{grid-template-columns:1fr minmax(0,1fr)}
+}
+
+/* Keep inventory cards compact; bench equipment sizing lives in the SVG scene. */
+.workstation .inventory-list,
+.workstation:not(.has-started) .inventory-list,
+.workstation.has-started .inventory-list{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-rows:76px;
+  gap:4px;
+  min-height:0;
+}
+.workstation .inventory-list .inventory-item,
+.workstation:not(.has-started) .inventory-list .inventory-item,
+.workstation.has-started .inventory-list .inventory-item{
+  min-width:0;
+  min-height:72px;
+  gap:1px;
+  padding:3px;
+}
+.workstation .inventory-list .inventory-item>.thumb,
+.workstation:not(.has-started) .inventory-list .inventory-item>.thumb,
+.workstation.has-started .inventory-list .inventory-item>.thumb{
+  width:66px;
+  height:66px;
+  flex:0 0 44px;
+  transform:scale(.62);
+}
+@media(max-width:900px){
+  .workstation .inventory-list,
+  .workstation:not(.has-started) .inventory-list,
+  .workstation.has-started .inventory-list{
+    max-height:min(58vh,520px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:2px 3px 2px 0;
+  }
 }

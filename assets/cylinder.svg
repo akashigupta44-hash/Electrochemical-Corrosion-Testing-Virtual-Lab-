@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="760" viewBox="0 0 420 760">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9f5ff" stop-opacity=".2"/>
+      <stop offset=".15" stop-color="#fff" stop-opacity=".8"/>
+      <stop offset=".5" stop-color="#b9e7f5" stop-opacity=".12"/>
+      <stop offset=".9" stop-color="#fff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#a8d9ec" stop-opacity=".2"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8deaff" stop-opacity=".86"/>
+      <stop offset=".3" stop-color="#45c8f2" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#168bd0" stop-opacity=".72"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dff8ff"/>
+      <stop offset="1" stop-color="#236caa"/>
+    </linearGradient>
+    <clipPath id="inside" clipPathUnits="userSpaceOnUse">
+      <path d="M91 92H329L318 635Q316 656 294 656H126Q104 656 102 635Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Back glass surface -->
+  <path d="M76 79Q76 67 91 67H329Q344 67 344 79L323 642Q321 674 291 674H129Q99 674 97 642Z" fill="url(#glass)"/>
+
+  <!-- Liquid stays in the cylinder interior, in this SVG's viewBox coordinates. -->
+  <g clip-path="url(#inside)">
+    <rect id="cylinderLiquid" x="91" y="656" width="238" height="0" fill="url(#water)" opacity="0"/>
+    <path id="cylinderSurface" d="M91 656Q210 648 329 656" fill="none" stroke="#27b8ed" stroke-width="5" opacity="0"/>
+    <path id="cylinderHighlight" d="M99 662Q210 655 321 662" fill="none" stroke="#e6fbff" stroke-width="2" opacity="0"/>
+  </g>
+
+  <!-- Front reflections -->
+  <path d="M105 100L119 623Q120 642 130 650" fill="none" stroke="white" stroke-width="10" stroke-linecap="round" opacity=".76"/>
+  <path d="M314 105L298 630" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" opacity=".65"/>
+
+  <!-- Graduations remain above the liquid for a transparent glass effect. -->
+  <g stroke="#203b50" stroke-width="3">
+    <path d="M145 165H220M145 211H220M145 257H220M145 303H220M145 349H220M145 395H220M145 441H220M145 487H220M145 533H220M145 579H220"/>
+  </g>
+  <g stroke="#29485d" stroke-width="2">
+    <path d="M164 176H220M164 188H220M164 199H220M164 222H220M164 234H220M164 245H220M164 268H220M164 280H220M164 291H220M164 314H220M164 326H220M164 337H220M164 360H220M164 372H220M164 383H220M164 406H220M164 418H220M164 429H220M164 452H220M164 464H220M164 475H220M164 498H220M164 510H220M164 521H220M164 544H220M164 556H220M164 567H220M164 590H220M164 602H220M164 613H220"/>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#20394c" font-size="23" font-weight="600">
+    <text x="235" y="173">100</text><text x="235" y="265">80</text><text x="235" y="357">60</text><text x="235" y="449">40</text><text x="235" y="541">20</text>
+  </g>
+  <g font-family="Arial, sans-serif">
+    <text x="210" y="34" text-anchor="middle" font-size="25" font-weight="bold" fill="#20394c">100 mL</text>
+    <text x="210" y="57" text-anchor="middle" font-size="13" fill="#587184">MEASURING CYLINDER</text>
+    <text x="235" y="403" font-size="18" font-weight="bold" fill="#075b86">50</text>
+  </g>
+
+  <!-- Outer outline, rim and base sit in front of the liquid and markings. -->
+  <path d="M76 79Q76 67 91 67H329Q344 67 344 79L323 642Q321 674 291 674H129Q99 674 97 642Z" fill="none" stroke="#8bb7c9" stroke-width="5"/>
+  <path d="M76 79Q210 48 344 79" fill="none" stroke="#8fb9ca" stroke-width="6"/>
+  <path d="M81 79Q210 56 339 79" fill="none" stroke="white" stroke-width="3"/>
+  <path d="M105 665Q210 680 315 665L337 686Q341 694 330 700H90Q79 694 83 686Z" fill="url(#base)" stroke="#6da7c2" stroke-width="4"/>
+  <path d="M113 671Q210 684 307 671" fill="none" stroke="white" stroke-width="3"/>
+  <text x="210" y="735" text-anchor="middle" font-family="Arial" font-size="14" fill="#45677b">Graduated · 1 mL divisions</text>
+</svg>

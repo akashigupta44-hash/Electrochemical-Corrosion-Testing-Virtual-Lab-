@@ -1,0 +1,122 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="420" height="180"
+     viewBox="0 0 420 180">
+
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset=".35" stop-color="#bdeafa" stop-opacity=".4"/>
+      <stop offset=".7" stop-color="#ffffff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#8dcfe2" stop-opacity=".5"/>
+    </linearGradient>
+
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9cecff"/>
+      <stop offset="1" stop-color="#159bd0"/>
+    </linearGradient>
+
+    <linearGradient id="rubber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8f2f6"/>
+      <stop offset="1" stop-color="#9db5c2"/>
+    </linearGradient>
+
+    <clipPath id="pipetteInside">
+      <path d="M68 70 H345 L385 84 L345 98 H68 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Rubber bulb -->
+  <path d="M20 84
+           C20 56 38 38 62 38
+           C86 38 100 56 100 84
+           C100 112 86 130 62 130
+           C38 130 20 112 20 84 Z"
+        fill="url(#rubber)"
+        stroke="#7896a6" stroke-width="3"/>
+
+  <path d="M38 62 Q60 44 78 62"
+        fill="none" stroke="white"
+        stroke-width="5" opacity=".7"/>
+
+  <!-- Connector -->
+  <rect x="85" y="68" width="35" height="32"
+        rx="5" fill="#d9f5fc"
+        stroke="#7baabd" stroke-width="3"/>
+
+  <!-- Pipette glass tube -->
+  <path d="M110 70 H345 L390 84 L345 98 H110 Z"
+        fill="url(#glass)"
+        stroke="#729eaf" stroke-width="3"/>
+
+  <!-- Liquid -->
+  <g clip-path="url(#pipetteInside)">
+    <rect x="115" y="76" width="195" height="16"
+          fill="url(#liquid)" opacity=".8"/>
+    <path d="M115 77 H310"
+          stroke="#ffffff" stroke-width="2"
+          opacity=".8"/>
+  </g>
+
+  <!-- Glass highlights -->
+  <path d="M120 74 H340"
+        stroke="white" stroke-width="3"
+        stroke-linecap="round" opacity=".9"/>
+
+  <path d="M120 94 H340"
+        stroke="#6ab8d1" stroke-width="2"
+        opacity=".5"/>
+
+  <!-- Graduation marks -->
+  <g stroke="#315568" stroke-width="2">
+    <path d="
+      M145 70 V82
+      M165 70 V79
+      M185 70 V82
+      M205 70 V79
+      M225 70 V82
+      M245 70 V79
+      M265 70 V82
+      M285 70 V79
+      M305 70 V82"/>
+  </g>
+
+  <!-- Measurement numbers -->
+  <g font-family="Arial" font-size="10"
+     fill="#29495b" text-anchor="middle">
+    <text x="145" y="62">1</text>
+    <text x="185" y="62">2</text>
+    <text x="225" y="62">3</text>
+    <text x="265" y="62">4</text>
+    <text x="305" y="62">5</text>
+  </g>
+
+  <!-- Pipette tip -->
+  <path d="M345 70 L395 82 Q402 84 395 86
+           L345 98 Z"
+        fill="url(#glass)"
+        stroke="#729eaf" stroke-width="2"/>
+
+  <path d="M396 83 L406 84 L396 85"
+        fill="#a4e8fa" stroke="#729eaf"
+        stroke-width="1.5"/>
+
+  <!-- Label -->
+  <text x="210" y="145"
+        text-anchor="middle"
+        font-family="Arial"
+        font-size="14"
+        font-weight="bold"
+        fill="#45677b">
+    LABORATORY PIPETTE
+  </text>
+
+  <text x="210" y="162"
+        text-anchor="middle"
+        font-family="Arial"
+        font-size="10"
+        fill="#7896a6">
+    GRADUATED GLASS PIPETTE
+  </text>
+
+</svg>
